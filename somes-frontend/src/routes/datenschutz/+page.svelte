@@ -4,7 +4,10 @@
 
 <svelte:head>
 	<title>Datenschutzerklärung</title>
-	<meta name="description" content="Datenschutzerklärung" />
+	<meta
+		name="description"
+		content="Datenschutzerklärung von somes.at: welche Daten wir verarbeiten, wenn Sie uns kontaktieren, den Newsletter abonnieren oder Abgeordneten Fragen stellen."
+	/>
 </svelte:head>
 
 <Container>

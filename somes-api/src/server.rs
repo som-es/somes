@@ -19,7 +19,10 @@ use combx::with_data::unique_topics::TopicsMapper;
 use log::info;
 use reqwest::StatusCode;
 use somes_common_lib::*;
-use sqlx::{PgPool, postgres::PgPoolOptions};
+use sqlx::{
+    PgPool,
+    postgres::{PgConnectOptions, PgPoolOptions},
+};
 use tokio::{net::TcpListener, time::sleep};
 use tower::ServiceBuilder;
 use tower_http::{
@@ -83,9 +86,15 @@ async fn connect_dataservice(env_key: &str) -> ServerResult<PgPool> {
         dataservice_url.split("@").last().unwrap_or_default()
     );
 
+    let statement_timeout =
+        std::env::var("DB_STATEMENT_TIMEOUT").unwrap_or_else(|_| "60s".to_string());
+    let connect_options = dataservice_url
+        .parse::<PgConnectOptions>()?
+        .options([("statement_timeout", statement_timeout.as_str())]);
+
     let pool = PgPoolOptions::new()
         .max_connections(20)
-        .connect(&dataservice_url)
+        .connect_with(connect_options)
         .await?;
 
     log::info!("Established postgresql connection ({env_key})");
@@ -98,6 +107,9 @@ async fn maybe_update_views(dataservice_sqlx_pool: &PgPool) -> ServerResult<()> 
     }
 
     let mut tx = dataservice_sqlx_pool.begin().await?;
+    sqlx::query("SET LOCAL statement_timeout = 0")
+        .execute(&mut *tx)
+        .await?;
     if let Err(e) = create_composite_types(&mut tx, true).await {
         log::error!("Cannot create composite types: {e:?}");
     }

@@ -25,7 +25,7 @@ pub async fn extract_political_position_by_delegate(
         left join
             (select question_id, ARRAY_AGG(topic) as topics from political_questions_topics lq group by question_id) as lis
         on lis.question_id = po.question_id
-        join political_answers pa on pa.question_id = po.question_id and pa.delegate_id = po.delegate_id
+        join political_answers pa on pa.question_id = po.question_id and pa.delegate_id = po.delegate_id and pa.id = po.answer_id
         inner join political_questions pq on pq.id = pa.question_id
         where po.delegate_id = $1
         order by pa.question_id, created_at DESC

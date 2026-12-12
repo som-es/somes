@@ -91,7 +91,7 @@ export const de = {
 		'Anträge im {parliament}, die eingebracht wurden und bald zur Abstimmung stehen.',
 	'seo.statistics.title': 'Statistiken zum {parliament} | Somes',
 	'seo.statistics.description':
-		'Statistiken zum {parliament}: Abwesenheiten, Redezeiten, Ordnungsrufe, Alter und politische Positionen der Abgeordneten.',
+		'Wer fehlt am häufigsten, wer redet am längsten, wer bekommt die meisten Ordnungsrufe? Statistiken zu allen Abgeordneten im {parliament}.',
 	'seo.absences.title': 'Abwesenheiten im {parliament} | Somes',
 	'seo.absences.description': 'Abwesenheitsstatistiken zum {parliament} und seinen Abgeordneten.',
 	'seo.activity.title': 'Aktivität der Abgeordneten im {parliament} | Somes',
@@ -178,7 +178,7 @@ export const de = {
 	// --- Home page (/[parliament]/home) ---
 	'home.meta.title': 'Aktuelles aus dem {parliament} | Somes',
 	'home.meta.description':
-		'Die neuesten Abstimmungen, Reden und Ereignisse aus dem {parliament} – verständlich aufbereitet.',
+		'Was wurde zuletzt im {parliament} beschlossen? Die neuesten Abstimmungen mit Ergebnis, Stimmverhalten der Parteien und kurzer Zusammenfassung.',
 	'home.latestVotes': 'Letzte Abstimmungen',
 	'home.votedOn': 'Abgestimmt am',
 	'home.byInterest': 'nach Interesse',
@@ -239,7 +239,8 @@ export const de = {
 
 	// --- Delegates (/delegates) ---
 	'delegates.meta.title': 'Abgeordnete',
-	'delegates.meta.description': 'Auswahl und spezifische Informationen über Abgeordnete',
+	'delegates.meta.description':
+		'Zu jeder und jedem Abgeordneten findest du hier Reden, Zwischenrufe, Abwesenheiten, Interessen und eine Einschätzung der politischen Position.',
 	'delegates.title.at': 'Abgeordnete zum Nationalrat',
 	'delegates.title.eu': 'Abgeordnete des EU-Parlaments',
 	'delegates.updated': 'Aktualisiert am:',
@@ -955,7 +956,8 @@ export const de = {
 	'proposals.preview.countOne': '1 Ministerialentwurf insgesamt',
 	'proposals.preview.countOther': '{count} Ministerialentwürfe insgesamt',
 	'orientation.page.title': 'Politische Orientierung',
-	'orientation.page.description': 'Politische Orientierung Fragebogen',
+	'orientation.page.description':
+		'Wie stehst du zu aktuellen Anträgen im Nationalrat? Beantworte ein paar Fragen und finde heraus, welche Abgeordneten deine Positionen am ehesten teilen.',
 	'orientation.start.chooseLength': 'Wähle die Länge des Fragebogens.',
 	'orientation.start.hint': 'Hinweis',
 	'orientation.start.hintBold':

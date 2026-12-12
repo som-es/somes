@@ -6,7 +6,7 @@
 	<title>Impressum - somes.at</title>
 	<meta
 		name="description"
-		content="Impressum und rechtliche Informationen der somes.at Plattform."
+		content="Impressum von somes.at: Angaben zum Betreiber, Kontakt und rechtliche Informationen zur Plattform für Abstimmungen im Nationalrat und EU-Parlament."
 	/>
 </svelte:head>
 

@@ -91,7 +91,7 @@ export const en = {
 		'Motions in the {parliament} that have been submitted and will be voted on soon.',
 	'seo.statistics.title': 'Statistics on the {parliament} | Somes',
 	'seo.statistics.description':
-		'Statistics on the {parliament}: absences, speaking time, calls to order, age and political positions of its members.',
+		'Who misses the most sessions, who speaks the longest, who gets the most calls to order? Statistics on all members of the {parliament}.',
 	'seo.absences.title': 'Absences in the {parliament} | Somes',
 	'seo.absences.description': 'Absence statistics on the {parliament} and its members.',
 	'seo.activity.title': 'Activity of members of the {parliament} | Somes',
@@ -177,7 +177,7 @@ export const en = {
 	// --- Home page (/[parliament]/home) ---
 	'home.meta.title': 'Latest from the {parliament} | Somes',
 	'home.meta.description':
-		'The latest votes, speeches and events from the {parliament} – clearly explained.',
+		'What did the {parliament} decide recently? The latest votes with their result, how each party voted and a short summary.',
 	'home.latestVotes': 'Latest votes',
 	'home.votedOn': 'Voted on',
 	'home.byInterest': 'by interest',
@@ -238,7 +238,8 @@ export const en = {
 
 	// --- Delegates (/delegates) ---
 	'delegates.meta.title': 'Representatives',
-	'delegates.meta.description': 'Selection and specific information about representatives',
+	'delegates.meta.description':
+		'For every member of parliament you will find their speeches, interjections, absences, interests and an assessment of their political position.',
 	'delegates.title.at': 'Members of the National Council',
 	'delegates.title.eu': 'Members of the European Parliament',
 	'delegates.updated': 'Updated on:',
@@ -921,7 +922,8 @@ export const en = {
 	'proposals.preview.countOne': '1 ministerial draft in total',
 	'proposals.preview.countOther': '{count} ministerial drafts in total',
 	'orientation.page.title': 'Political orientation',
-	'orientation.page.description': 'Political orientation questionnaire',
+	'orientation.page.description':
+		'Where do you stand on current motions in the National Council? Answer a few questions and find out which members share your positions most closely.',
 	'orientation.start.chooseLength': 'Choose the length of the questionnaire.',
 	'orientation.start.hint': 'Note',
 	'orientation.start.hintBold':
