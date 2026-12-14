@@ -4,6 +4,7 @@
 	import somesWithText from '$lib/assets/somes_with_text2.svg?raw';
 	import netideeLogo from '$lib/assets/netidee-logo.svg';
 	import easynameLogo from '$lib/assets/easyname-logo.svg';
+	import buendnis2025Logo from '$lib/assets/buendnis2025-logo.png';
 	import Sidebar from '$lib/components/Bars/Sidebar.svelte';
 	import Navbar from '$lib/components/Bars/Navbar.svelte';
 	import { resolve } from '$app/paths';
@@ -131,26 +132,6 @@
 				<p class="mt-2 max-w-xs text-sm">
 					{t('layout.tagline')}
 				</p>
-				<a
-					href="https://www.netidee.at/somes"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="mt-6 flex max-w-xs flex-col gap-2 opacity-90 transition-opacity hover:opacity-100"
-				>
-					<img src={netideeLogo} alt="netidee Förderungen" class="h-9 w-auto self-start" />
-					<span class="text-sm font-light"
-						>{t('layout.netidee.funding')} {t('layout.netidee.thanks')}</span
-					>
-				</a>
-				<a
-					href="https://www.easyname.at"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="mt-5 flex max-w-xs flex-col gap-2 opacity-90 transition-opacity hover:opacity-100"
-				>
-					<img src={easynameLogo} alt="easyname" class="h-6 w-auto self-start" />
-					<span class="text-sm font-light">{t('layout.easyname.sponsoring')}</span>
-				</a>
 			</div>
 			{#each contentLinks as section (section.title)}
 				<div class="mb-4">
@@ -260,7 +241,51 @@
 				</div>
 			</div>
 		</div>
-		<div class="mx-auto mt-1 max-w-7xl border-t border-surface-800 px-4 pt-8 text-center text-xs">
+		<div class="mx-auto mt-4 max-w-7xl border-t border-surface-800 px-4 pt-8">
+			<div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+				<a
+					href="https://www.netidee.at/somes"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="flex flex-col gap-3 opacity-90 transition-opacity hover:opacity-100"
+				>
+					<div class="flex items-end sm:h-16">
+						<img src={netideeLogo} alt="netidee Förderungen" class="h-9 w-auto" />
+					</div>
+					<span class="max-w-xs text-sm font-light"
+						>{t('layout.netidee.funding')} {t('layout.netidee.thanks')}</span
+					>
+				</a>
+				<a
+					href="https://www.easyname.at"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="flex flex-col gap-3 opacity-90 transition-opacity hover:opacity-100"
+				>
+					<div class="flex items-end sm:h-16">
+						<img src={easynameLogo} alt="easyname" class="h-6 w-auto" />
+					</div>
+					<span class="max-w-xs text-sm font-light">{t('layout.easyname.sponsoring')}</span>
+				</a>
+				<a
+					href="https://buendnis2025.at/"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="flex flex-col gap-3 opacity-90 transition-opacity hover:opacity-100"
+				>
+					<div class="flex items-end sm:h-16">
+						<img
+							src={buendnis2025Logo}
+							alt="Partner:in von Bündnis 2025"
+							class="h-16 w-auto brightness-0 invert"
+							loading="lazy"
+						/>
+					</div>
+					<span class="max-w-xs text-sm font-light">{t('layout.buendnis2025.partner')}</span>
+				</a>
+			</div>
+		</div>
+		<div class="mx-auto mt-8 max-w-7xl border-t border-surface-800 px-4 pt-8 text-center text-xs">
 			<div class="mt-4">&copy; {new Date().getFullYear()} {t('layout.copyright')}.</div>
 		</div>
 	</footer>

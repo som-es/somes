@@ -51,6 +51,7 @@ export const en = {
 	'layout.netidee.funding': 'Funded by netidee from November 2025 to October 2026.',
 	'layout.netidee.thanks': 'Thank you ❤️',
 	'layout.easyname.sponsoring': 'VPS sponsored by easyname since November 2026.',
+	'layout.buendnis2025.partner': 'Partner of Bündnis 2025 – defending democracy.',
 	'app.available': 'Now also available as an app for Android and iOS',
 	'app.banner.text': 'somes is now available as an app',
 	'app.banner.open': 'Get the app',
