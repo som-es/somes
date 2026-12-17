@@ -21,6 +21,7 @@
 	import DecreeBar from '$lib/components/Delegates/Decrees/DecreeBar.svelte';
 	import { convertDecreeFilterToUrl } from '$lib/components/Decrees/urlConversion';
 	import { t } from '$lib/i18n/i18n.svelte';
+	import ParliamentHint from '$lib/components/Parliaments/ParliamentHint.svelte';
 
 	let { data }: PageProps = $props();
 
@@ -145,6 +146,7 @@
 
 <Container>
 	{#if data.parliament == 'at'}
+		<ParliamentHint />
 		<NextSessionInfo {nextPlenarySessionDateStr} />
 		<VolksbegehrenReminder week={data.volksbgWeek} />
 	{/if}

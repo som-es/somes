@@ -52,6 +52,10 @@ export const en = {
 	'layout.netidee.thanks': 'Thank you ❤️',
 	'layout.easyname.sponsoring': 'VPS sponsored by easyname since November 2026.',
 	'layout.buendnis2025.partner': 'Partner of Bündnis 2025 – defending democracy.',
+	'parliamentHint.title': 'somes also covers the European Parliament',
+	'parliamentHint.text':
+		'You are viewing the Austrian National Council. You can switch at any time via the menu.',
+	'parliamentHint.link': 'Go to the European Parliament',
 	'app.available': 'Now also available as an app for Android and iOS',
 	'app.banner.text': 'somes is now available as an app',
 	'app.banner.open': 'Get the app',

@@ -19,7 +19,7 @@
 	import { browser } from '$app/environment';
 	import { t } from '$lib/i18n/i18n.svelte';
 	import { dev } from '$app/environment';
-	import { canonical_url } from '$lib/seo/canonical';
+	import { canonical_url, robots_directive } from '$lib/seo/canonical';
 	import { APP_STORE_ID } from '$lib/apps';
 	import AppBadges from '$lib/components/Apps/AppBadges.svelte';
 	import AndroidAppBanner from '$lib/components/Apps/AndroidAppBanner.svelte';
@@ -27,6 +27,7 @@
 	let { children, data } = $props();
 
 	let canonical = $derived(canonical_url(page.url, page.route.id, page.status));
+	let robots = $derived(robots_directive(page.url, page.route.id));
 
 	let contentLinks = $derived([
 		{
@@ -82,6 +83,9 @@
 	<meta name="apple-itunes-app" content="app-id={APP_STORE_ID}" />
 	{#if canonical}
 		<link rel="canonical" href={canonical} />
+	{/if}
+	{#if robots}
+		<meta name="robots" content={robots} />
 	{/if}
 
 	{#if !dev}

@@ -1,13 +1,28 @@
 import { SITE_URL } from './sitemap';
 
 const CONTENT_PARAMS: Record<string, string[]> = {
-	'/[parliament=parliament]/delegates': ['delegate'],
-	'/[parliament=parliament]/questions': ['page'],
-	'/[parliament=parliament]/history/votes': ['page'],
-	'/[parliament=parliament]/history/unfinished_votes': ['page'],
-	'/[parliament=parliament]/history/proposals': ['page'],
-	'/[parliament=parliament]/history/decrees': ['page']
+	'/[parliament=parliament]/delegates': ['delegate']
 };
+
+// Paginated lists: only the first page should show up in search results. Every
+// entry is listed in the sitemap, so deeper pages are not needed for discovery.
+const PAGINATED_LISTS = new Set([
+	'/[parliament=parliament]/questions',
+	'/[parliament=parliament]/history/votes',
+	'/[parliament=parliament]/history/unfinished_votes',
+	'/[parliament=parliament]/history/proposals',
+	'/[parliament=parliament]/history/decrees'
+]);
+
+function is_deep_list_page(url: URL, routeId: string): boolean {
+	return PAGINATED_LISTS.has(routeId) && Number(url.searchParams.get('page')) > 1;
+}
+
+/** `noindex, follow` for page 2+ of paginated lists, otherwise null. */
+export function robots_directive(url: URL, routeId: string | null): string | null {
+	if (routeId && is_deep_list_page(url, routeId)) return 'noindex, follow';
+	return null;
+}
 
 const NOT_INDEXABLE = new Set([
 	'/user',
@@ -20,11 +35,13 @@ const NOT_INDEXABLE = new Set([
 
 export function canonical_url(url: URL, routeId: string | null, status = 200): string | null {
 	if (!routeId || status >= 400 || NOT_INDEXABLE.has(routeId)) return null;
+	// A noindexed page must not also point a canonical elsewhere (mixed signals).
+	if (is_deep_list_page(url, routeId)) return null;
 
 	const query = new URLSearchParams();
 	for (const key of CONTENT_PARAMS[routeId] ?? []) {
 		const value = url.searchParams.get(key);
-		if (value && !(key === 'page' && value === '1')) query.set(key, value);
+		if (value) query.set(key, value);
 	}
 
 	const search = query.toString();

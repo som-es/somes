@@ -53,6 +53,10 @@ export const de = {
 	'layout.netidee.thanks': 'Danke ❤️',
 	'layout.easyname.sponsoring': 'VPS seit November 2026 gesponsert durch easyname.',
 	'layout.buendnis2025.partner': 'Partner:in von Bündnis 2025 – Demokratie verteidigen.',
+	'parliamentHint.title': 'somes gibt es auch für das EU-Parlament',
+	'parliamentHint.text':
+		'Du siehst gerade den österreichischen Nationalrat. Wechseln kannst du jederzeit über das Menü.',
+	'parliamentHint.link': 'Zum EU-Parlament',
 	'app.available': 'Jetzt auch als App für Android und iOS',
 	'app.banner.text': 'somes gibt es jetzt auch als App',
 	'app.banner.open': 'Zur App',
