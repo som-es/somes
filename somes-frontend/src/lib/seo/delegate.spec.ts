@@ -30,7 +30,7 @@ describe('delegate_seo', () => {
 			'Langthaler Monika (GRÜNE) – Abstimmungsverhalten im Nationalrat | Somes'
 		);
 		expect(seo.description).toBe(
-			'Langthaler Monika (GRÜNE): Abgeordnete/r zum Nationalrat (1990–1999). Abstimmungsverhalten, Reden, Zwischenrufe und Interessen auf Somes.'
+			'Langthaler Monika (GRÜNE), 1990–1999 im Nationalrat: Reden, Zwischenrufe, Ordnungsrufe, Abwesenheiten, namentliche Abstimmungen, Anträge und Themenschwerpunkte.'
 		);
 		expect(seo.jsonLd).toMatchObject({
 			'@type': 'Person',
@@ -41,6 +41,32 @@ describe('delegate_seo', () => {
 			memberOf: { name: 'GRÜNE' },
 			sameAs: ['https://www.parlament.gv.at/person/785']
 		});
+	});
+
+	it('lists the government sections for government officials', () => {
+		const official = {
+			...delegate,
+			mandates: [
+				{
+					...delegate.mandates![0],
+					name: 'Bundesministerin für Umwelt',
+					is_nr: false,
+					is_gov_official: true
+				}
+			]
+		} as Delegate;
+		expect(delegate_seo(official, 'at').description).toBe(
+			'Langthaler Monika (GRÜNE): Ministerialentwürfe, Verordnungen, Reden, Abwesenheiten und Themenschwerpunkte.'
+		);
+	});
+
+	it('labels delegates without club and omits a party from the JSON-LD', () => {
+		const seo = delegate_seo({ ...delegate, party: 'OK', current_party: 'OK' }, 'at');
+		expect(seo.title).toBe(
+			'Langthaler Monika (Ohne Klub) – Abstimmungsverhalten im Nationalrat | Somes'
+		);
+		expect(seo.jsonLd.memberOf).toBeUndefined();
+		expect(seo.jsonLd.affiliation).toBeUndefined();
 	});
 
 	it('handles ongoing mandates and missing data', () => {

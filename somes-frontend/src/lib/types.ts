@@ -169,6 +169,32 @@ export interface SpeechesWithMaxPage {
 	max_page: number;
 }
 
+export interface DelegateProfilePeriod {
+	gp: string;
+	full_term: boolean;
+	speech_count: number;
+	speech_time: number;
+	latest_speech_date: string | null;
+	absence_count: number;
+	interjection_count: number;
+	call_to_order_count: number;
+}
+
+export interface DelegateProfileAverages {
+	gp: string;
+	delegate_count: number;
+	speech_count: number;
+	speech_time: number;
+	absence_count: number;
+	interjection_count: number;
+	call_to_order_count: number;
+}
+
+export interface DelegateProfile {
+	periods: DelegateProfilePeriod[];
+	averages: DelegateProfileAverages[];
+}
+
 export interface Document {
 	title: string | null;
 	document_url: string;

@@ -9,6 +9,7 @@
 		GeneralGovOfficialInfo,
 		LegisPeriod,
 		SpeechesWithMaxPage,
+		DelegateProfile as DelegateProfileData,
 		Party,
 		InterjectionsWithMaxPage
 	} from '$lib/types';
@@ -18,6 +19,7 @@
 		errorToNull,
 		general_delegate_info,
 		general_gov_official_info,
+		delegate_profile,
 		speeches_by_delegate_per_page,
 		toActualDateString,
 		delegates_search_persons,
@@ -50,6 +52,7 @@
 	import DecreePreview from '$lib/components/Delegates/Decrees/DecreePreview.svelte';
 	import IssuedProposalPreview from '$lib/components/Delegates/IssuedProposal/IssuedProposalPreview.svelte';
 	import MandatesPreview from '$lib/components/Delegates/Mandates/MandatesPreview.svelte';
+	import DelegateProfile from '$lib/components/Delegates/Profile/DelegateProfile.svelte';
 	import { goto } from '$app/navigation';
 	import type { PageProps } from './$types';
 	import downArrowIcon from '$lib/assets/misc_icons/down-arrow.svg?raw';
@@ -235,6 +238,7 @@
 	let periods: LegisPeriod[] = $derived(data.cachedPeriods ?? []);
 
 	let speechesPage0: SpeechesWithMaxPage | null = $derived(data.speechesPage0);
+	let profile: DelegateProfileData | null = $derived(data.profile);
 	let interjectionsMadePage0: InterjectionsWithMaxPage | null = $derived(
 		data.interjectionsMadePage0
 	);
@@ -463,6 +467,7 @@
 					generalDelegateInfo = null;
 					generalGovOfficialInfo = null;
 					speechesPage0 = null;
+					profile = null;
 					interjectionsMadePage0 = null;
 					interjectionsReceivedPage0 = null;
 					return;
@@ -485,6 +490,10 @@
 				speechesPage0 = null;
 				speeches_by_delegate_per_page(delegate.id, 0).then((res) => {
 					speechesPage0 = errorToNull(res);
+				});
+				profile = null;
+				delegate_profile(delegate.id).then((res) => {
+					profile = errorToNull(res);
 				});
 				interjectionsMadePage0 = null;
 				interjections_made_by_delegate_per_page(delegate.id, 0).then((res) => {
@@ -1035,6 +1044,17 @@
 				{/if}
 			</div>
 			<div class="contents" hidden={activeTab !== 'analysis'}>
+				<!-- Kurzprofil -->
+				{#if delegate && generalDelegateInfo}
+					<DelegateProfile
+						{delegate}
+						parliament={data.parliament}
+						info={generalDelegateInfo}
+						govInfo={generalGovOfficialInfo}
+						{profile}
+						latestSpeech={speechesPage0?.speeches[0] ?? null}
+					/>
+				{/if}
 				{#if delegate && generalDelegateInfo?.political_position && aiViewEnabledStore.value}
 					<div class="title-item rounded-xl bg-primary-300 p-3 dark:bg-primary-500">
 						<PoliticalStanceTitleBar
@@ -1204,6 +1224,17 @@
 				</div>
 			</div>
 		{:else if data.parliament == 'eu'}
+			<!-- Kurzprofil -->
+			{#if delegate && generalDelegateInfo}
+				<DelegateProfile
+					{delegate}
+					parliament={data.parliament}
+					info={generalDelegateInfo}
+					govInfo={generalGovOfficialInfo}
+					{profile}
+					latestSpeech={speechesPage0?.speeches[0] ?? null}
+				/>
+			{/if}
 			<!-- Letzte Reden -->
 			{#if speechesPage0 && delegate && speechesPage0.speeches.length > 0}
 				<div class="title-item w-full rounded-xl bg-primary-300 p-5 dark:bg-primary-500">

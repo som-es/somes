@@ -50,3 +50,15 @@ export function viennaDate(date: Date | string) {
 		timeZone: 'Europe/Vienna'
 	}).format(new Date(date));
 }
+
+export function formatDuration(seconds: number): string {
+	const safeSeconds = Math.max(0, seconds);
+	const hours = Math.floor(safeSeconds / 3600);
+	const minutes = Math.round((safeSeconds % 3600) / 60);
+
+	if (hours > 0) {
+		return `${hours} h ${minutes} min`;
+	}
+
+	return `${minutes} min`;
+}

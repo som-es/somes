@@ -19,6 +19,9 @@ pub use id::*;
 mod speeches_per_page;
 pub use speeches_per_page::*;
 
+mod profile;
+pub use profile::*;
+
 mod all_at_date;
 pub use all_at_date::*;
 

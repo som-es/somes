@@ -64,7 +64,7 @@ pub async fn extract_interjections_made_by_delegate(
     .await?;
     Ok(InterjectionsWithMaxPage {
         interjections,
-        entry_count: page_elements,
+        entry_count: all_interjections_count,
         max_page: (all_interjections_count as f64 / page_elements as f64).ceil() as i64,
     })
 }
@@ -125,7 +125,7 @@ pub async fn extract_interjections_received_by_delegate(
 
     Ok(InterjectionsWithMaxPage {
         interjections,
-        entry_count: page_elements,
+        entry_count: all_interjections_count,
         max_page: (all_interjections_count as f64 / page_elements as f64).ceil() as i64,
     })
 }

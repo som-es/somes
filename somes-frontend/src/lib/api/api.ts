@@ -20,6 +20,7 @@ import type {
 	UniqueTopic,
 	GovProposal,
 	SpeechesWithMaxPage,
+	DelegateProfile,
 	PoliticalPosition,
 	GovProposalDelegate,
 	GeneralDelegateInfo,
@@ -378,6 +379,18 @@ export async function speeches_by_delegate_per_page(
 ): Promise<SpeechesWithMaxPage | HasError> {
 	return getWithRoute<SpeechesWithMaxPage>(
 		`v1/delegates/speeches_per_page?delegate_id=${delegate_id}&page=${page}`,
+		parliament,
+		fetcher
+	);
+}
+
+export async function delegate_profile(
+	delegate_id: number,
+	fetcher: typeof fetch = fetch,
+	parliament: Parliament = getParliament()
+): Promise<DelegateProfile | HasError> {
+	return getWithRoute<DelegateProfile>(
+		`v1/delegates/profile?delegate_id=${delegate_id}`,
 		parliament,
 		fetcher
 	);

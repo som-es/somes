@@ -1,14 +1,27 @@
 import type { Parliament } from '$lib/api/parliament';
+import { delegatePartyLabel } from '$lib/delegateCard';
+import { de } from '$lib/i18n/messages/de';
 import type { Delegate } from '$lib/types';
 import { delegate_canonical_url } from './canonical';
 
-const COUNCIL: Record<Parliament, { title: string; job: string }> = {
-	at: { title: 'Abstimmungsverhalten im Nationalrat', job: 'Abgeordnete/r zum Nationalrat' },
+const COUNCIL: Record<Parliament, { title: string; job: string; in: string; contents: string }> = {
+	at: {
+		title: 'Abstimmungsverhalten im Nationalrat',
+		job: 'Abgeordnete/r zum Nationalrat',
+		in: 'im Nationalrat',
+		contents:
+			'Reden, Zwischenrufe, Ordnungsrufe, Abwesenheiten, namentliche Abstimmungen, Anträge und Themenschwerpunkte'
+	},
 	eu: {
 		title: 'Abstimmungsverhalten im Europäischen Parlament',
-		job: 'Mitglied des Europäischen Parlaments'
+		job: 'Mitglied des Europäischen Parlaments',
+		in: 'im Europäischen Parlament',
+		contents: 'Reden, namentliche Abstimmungen, Abwesenheiten und Themenschwerpunkte'
 	}
 };
+
+const GOV_CONTENTS =
+	'Ministerialentwürfe, Verordnungen, Reden, Abwesenheiten und Themenschwerpunkte';
 
 export function split_delegate_name(name: string): { name: string; honorific: string | null } {
 	const [plain, ...rest] = name.split(',');
@@ -36,8 +49,13 @@ export function delegate_seo(delegate: Delegate, parliament: Parliament) {
 	const council = COUNCIL[parliament];
 	const { name, honorific } = split_delegate_name(delegate.name);
 	const party = (delegate.current_party || delegate.party)?.trim() || null;
-	const nameWithParty = party ? `${name} (${party})` : name;
+	const nameWithParty = party
+		? `${name} (${delegatePartyLabel({ ...delegate, party }, (key) => de[key])})`
+		: name;
 	const years = served_years(delegate, parliament);
+	const isGov =
+		parliament === 'at' &&
+		(delegate.council === 'gov' || !!delegate.mandates?.some((m) => m.is_gov_official));
 	const jobTitle =
 		[...(delegate.mandates ?? [])]
 			.filter((m) => m.name)
@@ -53,14 +71,16 @@ export function delegate_seo(delegate: Delegate, parliament: Parliament) {
 		sameAs: [delegate_profile_url(parliament, delegate.id)]
 	};
 	if (honorific) jsonLd.honorificPrefix = honorific;
-	if (party) {
+	if (party && party !== 'OK') {
 		jsonLd.affiliation = { '@type': 'PoliticalParty', name: party };
 		jsonLd.memberOf = { '@type': 'PoliticalParty', name: party };
 	}
 
 	return {
 		title: `${nameWithParty} – ${council.title} | Somes`,
-		description: `${nameWithParty}: ${council.job}${years ? ` (${years})` : ''}. Abstimmungsverhalten, Reden, Zwischenrufe und Interessen auf Somes.`,
+		description: isGov
+			? `${nameWithParty}: ${GOV_CONTENTS}.`
+			: `${nameWithParty}${years ? `, ${years} ${council.in}` : ''}: ${council.contents}.`,
 		jsonLd
 	};
 }

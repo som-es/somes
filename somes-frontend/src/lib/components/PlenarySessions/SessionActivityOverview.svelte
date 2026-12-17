@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from '$lib/i18n/i18n.svelte';
-	import { formatDate } from '$lib/date';
+	import { formatDate, formatDuration } from '$lib/date';
 	import type { PlenarySession, SessionActivityOverview } from '$lib/types';
 	import { defaultGpByParliament, type Parliament } from '$lib/api/parliament';
 
@@ -22,18 +22,6 @@
 
 	function isTopFivePercent(value: number, threshold: number): boolean {
 		return threshold > 0 && value >= threshold;
-	}
-
-	function formatDuration(seconds: number): string {
-		const safeSeconds = Math.max(0, seconds);
-		const hours = Math.floor(safeSeconds / 3600);
-		const minutes = Math.round((safeSeconds % 3600) / 60);
-
-		if (hours > 0) {
-			return `${hours} h ${minutes} min`;
-		}
-
-		return `${minutes} min`;
 	}
 
 	function formatPercentile(threshold: number, unit = ''): string {

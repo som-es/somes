@@ -20,6 +20,7 @@ mod issued_proposals;
 mod left_right_topic_score;
 mod parliamentary_qa;
 mod political_analysis;
+mod profile;
 mod routes;
 mod stance_topic_score;
 pub use absences::*;
@@ -29,6 +30,7 @@ pub use interests::*;
 pub use interjections::*;
 pub(crate) use issued_proposals::*;
 pub use parliamentary_qa::*;
+pub use profile::*;
 pub use routes::*;
 use sqlx::PgPool;
 
@@ -40,6 +42,7 @@ pub fn create_delegates_router() -> OpenApiRouter<AppState> {
         // .route(DELEGATE_QA, get(delegate_qa_route))
         .routes(routes!(delegates_by_search_route))
         .routes(routes!(speeches_by_delegate_per_page_route))
+        .routes(routes!(delegate_profile_route))
         .routes(routes!(delegates_with_seats_near_date_route))
         .routes(routes!(extended_delegate_info_route))
         .nest(INTERJECTIONS_ROUTE, create_delegate_interjections_router())

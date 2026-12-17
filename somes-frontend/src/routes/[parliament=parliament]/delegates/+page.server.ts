@@ -6,6 +6,7 @@ import {
 	interjections_made_by_delegate_per_page,
 	interjections_received_by_delegate_per_page,
 	parties_per_gp,
+	delegate_profile,
 	speeches_by_delegate_per_page,
 	toActualDateString
 } from '$lib/api/api';
@@ -52,6 +53,7 @@ export const load: PageServerLoad = async ({ fetch, url, setHeaders, params, loc
 				general_delegate_info(delegate.id, detailsLocale, fetch, parliament).then(errorToNull),
 				general_gov_official_info(delegate.id, fetch, parliament).then(errorToNull),
 				speeches_by_delegate_per_page(delegate.id, 0, fetch, parliament).then(errorToNull),
+				delegate_profile(delegate.id, fetch, parliament).then(errorToNull),
 				interjections_made_by_delegate_per_page(delegate.id, 0, fetch, parliament).then(
 					errorToNull
 				),
@@ -59,7 +61,7 @@ export const load: PageServerLoad = async ({ fetch, url, setHeaders, params, loc
 					errorToNull
 				)
 			])
-		: Promise.resolve([null, null, null, null, null] as const);
+		: Promise.resolve([null, null, null, null, null, null] as const);
 
 	const delegates = await fetchDelegates(
 		date ?? new Date().toISOString().split('T')[0],
@@ -71,6 +73,7 @@ export const load: PageServerLoad = async ({ fetch, url, setHeaders, params, loc
 		generalDelegateInfo,
 		generalGovOfficialInfo,
 		speechesPage0,
+		profile,
 		interjectionsMadePage0,
 		interjectionsReceivedPage0
 	] = await details;
@@ -96,6 +99,7 @@ export const load: PageServerLoad = async ({ fetch, url, setHeaders, params, loc
 		generalDelegateInfo,
 		generalGovOfficialInfo,
 		speechesPage0,
+		profile,
 		interjectionsMadePage0,
 		interjectionsReceivedPage0
 	};
