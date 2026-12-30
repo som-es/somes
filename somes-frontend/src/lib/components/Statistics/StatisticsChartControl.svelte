@@ -8,10 +8,14 @@
 	import type { StatisticsData } from '$lib/types';
 	import { cachedAllLegisPeriods } from '$lib/caching/legis_periods';
 	import { partyToColor } from '$lib/partyColor';
+	import { countryOptions } from '$lib/countries';
+	import { getParliament } from '$lib/api/parliament';
 	import CustomBarChart from './charts/CustomBarChart.svelte';
 	import CustomDonutChart from './charts/CustomDonutChart.svelte';
 	import CustomLineChart from './charts/CustomLineChart.svelte';
 	import PoliticalSpectrumChart from './PoliticalSpectrumChart.svelte';
+	import { displayLabel, periodRank, type ValueType } from './helpers';
+	import { statisticSupport, type Statistic } from '$lib/statisticsSupport';
 	import { createFilterGroup } from '../Filtering/filterGroup.svelte';
 
 	type ChartMode = 'bar' | 'donut' | 'line' | 'spectrum';
@@ -26,6 +30,7 @@
 	};
 
 	interface Props {
+		statistic?: Statistic;
 		makeRequest: (
 			gp: string | null,
 			gender: string | null,
@@ -35,8 +40,10 @@
 		) => Promise<StatisticsData[]>;
 		height?: number;
 		selectedCategory?: string;
+		selectedCountries?: string[];
 		valueLabel?: string;
 		normalizedValueLabel?: string;
+		valueType?: ValueType;
 		infoQuestion?: string | null;
 		infoAnswer?: string | null;
 		filterConfig?: {
@@ -54,20 +61,15 @@
 		headingTag?: 'h2' | 'h3';
 	}
 
-	const defaultCategoryOptions: CategoryOption[] = [
-		{ value: 'delegate', label: t('common.delegates') },
-		{ value: 'party', label: t('statistics.party') },
-		{ value: 'gender', label: t('statistics.gender') },
-		{ value: 'age', label: t('statistics.age') },
-		{ value: 'legis', label: t('statistics.legis') }
-	];
-
 	let {
+		statistic,
 		makeRequest,
 		height = 480,
 		selectedCategory = $bindable('delegate'),
-		valueLabel = t('statistics.valueLabel'),
-		normalizedValueLabel = t('statistics.normalizedValueLabel'),
+		selectedCountries = $bindable(),
+		valueLabel,
+		normalizedValueLabel,
+		valueType = 'number',
 		infoQuestion = null,
 		infoAnswer = null,
 		filterConfig = {
@@ -76,7 +78,7 @@
 			showGender: true,
 			showParty: true
 		},
-		categoryOptions = defaultCategoryOptions,
+		categoryOptions: customCategoryOptions,
 		chartDescriptions = {},
 		reloadKey = null,
 		showSpectrumMode = false,
@@ -85,13 +87,25 @@
 		headingTag = 'h2'
 	}: Props = $props();
 
-	const topOptions = [
+	const support = $derived(statistic ? statisticSupport(getParliament(), statistic) : {});
+
+	const categoryOptions: CategoryOption[] = $derived(
+		customCategoryOptions ?? [
+			{ value: 'delegate', label: t('common.delegates') },
+			{ value: 'party', label: t('statistics.party') },
+			{ value: 'gender', label: t('statistics.gender') },
+			{ value: 'age', label: t('statistics.age') },
+			{ value: 'legis', label: t('statistics.legis') }
+		]
+	);
+
+	const topOptions = $derived([
 		{ value: 10, label: t('statistics.top10') },
 		{ value: 25, label: t('statistics.top25') },
 		{ value: 50, label: t('statistics.top50') },
 		{ value: 0, label: t('statistics.all') }
-	];
-	const chartModeOptions: ChartModeOption[] = [
+	]);
+	const chartModeOptions: ChartModeOption[] = $derived([
 		{ value: 'bar', label: t('statistics.chartBar'), title: t('statistics.chartBarTitle') },
 		{ value: 'donut', label: t('statistics.chartDonut'), title: t('statistics.chartDonutTitle') },
 		{ value: 'line', label: t('statistics.chartLine'), title: t('statistics.chartLineTitle') },
@@ -100,8 +114,7 @@
 			label: t('statistics.chartSpectrum'),
 			title: t('statistics.chartSpectrumTitle')
 		}
-	];
-	const periodOrder = ['XX', 'XXI', 'XXII', 'XXIII', 'XXIV', 'XXV', 'XXVI', 'XXVII', 'XXVIII'];
+	]);
 
 	let currentData: StatisticsData[] = $state([]);
 	let currentDataCategory: string | null = $state(null);
@@ -116,12 +129,24 @@
 	let requestId = 0;
 	let previousSelectedCategory = selectedCategory;
 
-	let legisPeriodFilter = $state({
-		title: t('statistics.legislature'),
-		activeValue: 'XXVIII',
-		hidden: false,
-		options: [{ title: t('statistics.all'), value: 'all' }]
-	});
+	let periodOptions: string[] = $state([]);
+	let legisPeriodFilter = $state(
+		createFilterGroup<string>({
+			title: () => t('statistics.legislature'),
+			hidden: () => false,
+			initialValue: 'XXVIII',
+			options: () => [
+				{ title: t('statistics.all'), value: 'all' },
+				...periodOptions.map((gp) => ({
+					title: gp,
+					value: gp,
+					disabledText: support.unsupportedPeriods?.includes(gp)
+						? t('statistics.notAvailable.eu')
+						: undefined
+				}))
+			]
+		})
+	);
 
 	let genericFilters: [
 		GenericFilterGroup<string>,
@@ -130,12 +155,12 @@
 	] = $state([
 		createFilterGroup<string>({
 			title: () => t('statistics.gender'),
-			hidden: () => false,
+			hidden: () => filterConfig.showGender === false || selectedCategory === 'gender',
 			initialValue: 'all',
 			options: () => [
 				{ title: t('statistics.all'), value: 'all' },
-				{ title: t('statistics.male'), value: 'm' },
-				{ title: t('statistics.female'), value: 'f' }
+				{ title: t('statistics.men'), value: 'm' },
+				{ title: t('statistics.women'), value: 'f' }
 			]
 		}),
 		createFilterGroup<string>({
@@ -149,7 +174,7 @@
 		}),
 		createFilterGroup<string>({
 			title: () => t('statistics.normalization'),
-			hidden: () => false,
+			hidden: () => filterConfig.showNormalized === false,
 			initialValue: 'normalized',
 			options: () => [
 				{ title: t('statistics.normalized'), value: 'normalized' },
@@ -174,10 +199,10 @@
 	});
 	let metricLabel = $derived(
 		chartMode === 'spectrum'
-			? 'Politisches Spektrum'
+			? t('spectrum.chart.title')
 			: normalized
-				? normalizedValueLabel
-				: valueLabel
+				? (normalizedValueLabel ?? t('statistics.normalizedValueLabel'))
+				: (valueLabel ?? t('statistics.valueLabel'))
 	);
 	let canUseTopLimit = $derived(selectedCategory === 'delegate' && chartMode !== 'line');
 	let availableChartModeOptions = $derived(
@@ -272,32 +297,6 @@
 		return categoryColors[label] ?? '#6b7280';
 	}
 
-	function romanToNumber(value: string) {
-		const romanValues: Record<string, number> = {
-			I: 1,
-			V: 5,
-			X: 10,
-			L: 50,
-			C: 100,
-			D: 500,
-			M: 1000
-		};
-		let total = 0;
-		let previous = 0;
-		for (const char of value.toUpperCase().split('').reverse()) {
-			const current = romanValues[char];
-			if (!current) return null;
-			total += current < previous ? -current : current;
-			previous = current;
-		}
-		return total;
-	}
-
-	function periodRank(gp: string) {
-		const knownIndex = periodOrder.indexOf(gp);
-		return knownIndex === -1 ? (romanToNumber(gp) ?? Number.MIN_SAFE_INTEGER) : knownIndex;
-	}
-
 	let displayData: StatisticsData[] = $derived.by((): StatisticsData[] => {
 		if (currentDataCategory !== selectedCategory) return [];
 		return currentData;
@@ -330,7 +329,7 @@
 					return false;
 				}
 				if (!search) return true;
-				return `${item.label} ${item.party ?? ''} ${filterParty ?? ''}`
+				return `${displayLabel(item.label)} ${displayLabel(item.party ?? '')} ${displayLabel(filterParty ?? '')}`
 					.toLowerCase()
 					.includes(search);
 			})
@@ -347,11 +346,11 @@
 			const color =
 				item.type === 'delegate' ? colorForParty(item.party) : colorForCategory(item.label);
 			return {
-				category: item.label,
+				category: displayLabel(item.label),
 				chartKey:
 					item.type === 'delegate' ? `${item.label}${'\u200B'.repeat(index + 1)}` : item.label,
 				value: Number(item.value ?? 0),
-				party,
+				party: displayLabel(party),
 				color,
 				valueLabel: metricLabel,
 				metadata: item.metadata
@@ -360,8 +359,6 @@
 	);
 
 	$effect(() => {
-		genericFilters[0].hidden = filterConfig.showGender === false || selectedCategory === 'gender';
-		genericFilters[2].hidden = filterConfig.showNormalized === false;
 		if (!canUseLineChart && selectedChartMode === 'line') {
 			selectedChartMode = 'bar';
 		}
@@ -385,6 +382,7 @@
 		selectedCategory;
 		selectedGp;
 		genderFilter;
+		selectedCountries;
 		isDesc;
 		normalized;
 		chartMode;
@@ -399,10 +397,7 @@
 		if (periods && periods.length > 0) {
 			const sortedPeriods = periods.slice().sort((a, b) => periodRank(b.gp) - periodRank(a.gp));
 			const latestPeriod = sortedPeriods.at(0)?.gp ?? 'XXVIII';
-			legisPeriodFilter.options = [
-				{ title: t('statistics.all'), value: 'all' },
-				...sortedPeriods.map((period) => ({ title: period.gp, value: period.gp }))
-			];
+			periodOptions = sortedPeriods.map((period) => period.gp);
 			legisPeriodFilter.activeValue = latestPeriod;
 		}
 		await loadData();
@@ -448,12 +443,15 @@
 						class="mt-2 flex flex-wrap gap-1 rounded-xl border border-primary-300 p-1 dark:border-primary-400"
 					>
 						{#each categoryOptions as option}
+							{@const unsupported = support.unsupportedCategories?.includes(option.value)}
 							<button
 								type="button"
-								class="rounded-lg px-3 py-1.5 text-sm font-semibold transition {selectedCategory ===
+								disabled={unsupported}
+								title={unsupported ? t('statistics.notAvailable.eu') : undefined}
+								class="rounded-lg px-3 py-1.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 {selectedCategory ===
 								option.value
 									? 'bg-primary-300 text-black dark:bg-primary-400'
-									: 'hover:bg-primary-100 dark:hover:bg-surface-500'}"
+									: 'enabled:hover:bg-primary-100 dark:enabled:hover:bg-surface-500'}"
 								onclick={() => {
 									selectedCategory = option.value;
 									searchValue = '';
@@ -481,7 +479,11 @@
 					<div class="flex h-10 gap-2 text-sm">
 						{#if canUsePartyFilter && uniqueParties.length > 0}
 							<MultiSelectFilter
-								items={uniqueParties.map((p) => ({ value: p.name, label: p.name, color: p.color }))}
+								items={uniqueParties.map((p) => ({
+									value: p.name,
+									label: displayLabel(p.name),
+									color: p.color
+								}))}
 								bind:value={selectedParties}
 								allLabel={t('statistics.allParties')}
 							>
@@ -493,6 +495,13 @@
 									<span class="truncate">{party.label}</span>
 								{/snippet}
 							</MultiSelectFilter>
+						{/if}
+						{#if selectedCountries && getParliament() === 'eu'}
+							<MultiSelectFilter
+								items={countryOptions()}
+								bind:value={selectedCountries}
+								allLabel={t('filter.allCountries')}
+							/>
 						{/if}
 						<GenericFilters
 							bind:genericFilters
@@ -703,9 +712,15 @@
 		{:else if chartMode === 'spectrum'}
 			<PoliticalSpectrumChart data={shownData} height={responsiveChartHeight} {selectedCategory} />
 		{:else if chartMode === 'donut'}
-			<CustomDonutChart data={chartData} height={responsiveChartHeight} {metricLabel} />
+			<CustomDonutChart data={chartData} height={responsiveChartHeight} {metricLabel} {valueType} />
 		{:else if chartMode === 'line'}
-			<CustomLineChart data={chartData} height={responsiveChartHeight} {selectedCategory} />
+			<CustomLineChart
+				data={chartData}
+				height={responsiveChartHeight}
+				{selectedCategory}
+				{metricLabel}
+				{valueType}
+			/>
 		{:else}
 			<CustomBarChart
 				{headingTag}
@@ -716,6 +731,7 @@
 				{chartDescription}
 				{infoQuestion}
 				{infoAnswer}
+				{valueType}
 			/>
 		{/if}
 	</section>

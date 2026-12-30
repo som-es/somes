@@ -26,6 +26,7 @@
 	import { convertGovPropFilterToUrl } from '../Proposals/urlConversion';
 	import { convertDecreeFilterToUrl } from '../Decrees/urlConversion';
 	import { t } from '$lib/i18n/i18n.svelte';
+	import { STATISTICS, hasStatistic } from '$lib/statisticsSupport';
 
 	let { questionsEnabled = true }: { questionsEnabled?: boolean } = $props();
 
@@ -81,6 +82,11 @@
 	const decreeUrl = $derived(
 		convertDecreeFilterToUrl(currentDecreeFilterStore.value, '', undefined)
 	);
+
+	function isUnsupported(href: string) {
+		const statistic = STATISTICS.find((id) => href.endsWith(`/statistics#${id}`));
+		return statistic !== undefined && !hasStatistic(parliament, statistic);
+	}
 
 	const submenu = $derived.by(() => {
 		const menus = [
@@ -141,7 +147,9 @@
 				]
 			});
 		}
-		return menus;
+		return menus
+			.map((menu) => ({ ...menu, list: menu.list.filter(({ href }) => !isUnsupported(href)) }))
+			.filter((menu) => menu.list.length > 0);
 	});
 
 	function syncStatisticsObserver() {

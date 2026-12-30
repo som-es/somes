@@ -2,6 +2,7 @@
 	import { partyToColor } from '$lib/partyColor';
 	import type { StatisticsData } from '$lib/types';
 	import { t } from '$lib/i18n/i18n.svelte';
+	import { displayLabel } from './helpers';
 
 	let {
 		data,
@@ -163,7 +164,7 @@
 						class="cursor-pointer drop-shadow-sm transition"
 						role="img"
 						aria-label={t('spectrum.chart.pointAria', {
-							label: point.item.label,
+							label: displayLabel(point.item.label),
 							x: point.x.toFixed(3),
 							y: point.y.toFixed(3)
 						})}
@@ -188,12 +189,12 @@
 							style="background-color: {hoveredPoint.color}"
 						></span>
 						<span class="min-w-0 truncate font-semibold text-gray-900 dark:text-gray-50">
-							{hoveredPoint.item.label}
+							{displayLabel(hoveredPoint.item.label)}
 						</span>
 					</div>
 					{#if hoveredPoint.item.party}
 						<div class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-							{hoveredPoint.item.party}
+							{displayLabel(hoveredPoint.item.party)}
 						</div>
 					{/if}
 					<div class="mt-2 grid grid-cols-2 gap-2 text-xs text-gray-700 dark:text-gray-200">
@@ -218,7 +219,9 @@
 				<div class="flex items-center gap-2">
 					<span class="h-3 w-3 shrink-0 rounded-full" style="background-color: {point.color}"
 					></span>
-					<span class="min-w-0 flex-1 truncate text-sm font-semibold">{point.item.label}</span>
+					<span class="min-w-0 flex-1 truncate text-sm font-semibold"
+						>{displayLabel(point.item.label)}</span
+					>
 				</div>
 				<div class="mt-1 grid grid-cols-2 gap-2 pl-5 text-xs text-gray-600 dark:text-gray-300">
 					<span class="tabular-nums">{t('spectrum.chart.sk')} {point.x.toFixed(2)}</span>

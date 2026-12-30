@@ -7,12 +7,14 @@
 	import { mapSpeechTimeDelegate, mapSpeechTimeCategory } from '$lib/api/statistics-adapter';
 	import Container from '$lib/components/Layout/Container.svelte';
 
-	export let headingTag: 'h1' | 'h2' = 'h1';
+	let {
+		headingTag = 'h1',
+		selectedCategory = $bindable('delegate')
+	}: { headingTag?: 'h1' | 'h2'; selectedCategory?: string } = $props();
 
-	export let selectedCategory: string = 'delegate';
+	let selectedCountries: string[] = $state([]);
 
-	const chartDescriptions = {
-		// Descriptions will be translated via i18n in the chart control; keep keys
+	const chartDescriptions = $derived({
 		'delegate.normalized': t('statistics.speechTime.desc.delegateNormalized'),
 		'delegate.absolute': t('statistics.speechTime.desc.delegateAbsolute'),
 		'party.normalized': t('statistics.speechTime.desc.partyNormalized'),
@@ -27,7 +29,7 @@
 		'line.absolute': t('statistics.speechTime.desc.lineAbsolute'),
 		'donut.normalized': t('statistics.speechTime.desc.donutNormalized'),
 		'donut.absolute': t('statistics.speechTime.desc.donutAbsolute')
-	};
+	});
 
 	const delegateSimpleSpeechTime = async (
 		gp: string | null,
@@ -39,6 +41,7 @@
 			legis_period: gp,
 			party: null,
 			gender,
+			countries: selectedCountries,
 			is_desc: isDesc,
 			normalized
 		});
@@ -60,6 +63,7 @@
 			legis_period: gp,
 			party: null,
 			gender,
+			countries: selectedCountries,
 			is_desc: isDesc,
 			normalized
 		});
@@ -81,6 +85,7 @@
 			legis_period: gp,
 			party: null,
 			gender,
+			countries: selectedCountries,
 			is_desc: isDesc,
 			normalized
 		});
@@ -102,6 +107,7 @@
 			legis_period: gp,
 			party: null,
 			gender,
+			countries: selectedCountries,
 			is_desc: isDesc,
 			normalized
 		});
@@ -123,6 +129,7 @@
 			legis_period: gp,
 			party: null,
 			gender,
+			countries: selectedCountries,
 			is_desc: isDesc,
 			normalized
 		});
@@ -135,7 +142,7 @@
 	};
 
 	// Get the appropriate function based on selected category
-	$: currentFunction = (() => {
+	const currentFunction = $derived.by(() => {
 		switch (selectedCategory) {
 			case 'delegate':
 				return delegateSimpleSpeechTime;
@@ -150,7 +157,7 @@
 			default:
 				return delegateSimpleSpeechTime;
 		}
-	})();
+	});
 </script>
 
 <svelte:head>
@@ -169,18 +176,21 @@
 			>{t('statistics.speechTime.h1')}</svelte:element
 		>
 		<p class="mt-2 text-base text-gray-700 dark:text-gray-300">
-			Gesamte Redezeit und durchschnittliche Rededauer im Parlament.
+			{t('statistics.speechTime.intro')}
 		</p>
 	</div>
 
 	<StatisticsChartControl
+		statistic="speech-time"
 		headingTag={headingTag === 'h1' ? 'h2' : 'h3'}
 		extraReservedHeight={headingTag === 'h1' ? 0 : 48}
 		makeRequest={currentFunction}
 		height={560}
 		bind:selectedCategory
+		bind:selectedCountries
 		valueLabel={t('statistics.speechTime.valueLabel')}
 		normalizedValueLabel={t('statistics.speechTime.normalizedValueLabel')}
 		{chartDescriptions}
+		valueType="duration"
 	/>
 </Container>

@@ -573,7 +573,7 @@ export interface Absence {
 	plenary_session_id: number;
 	missed_legis_init_ids: number[];
 	source_url: string | null;
-	council: string;
+	council?: string;
 }
 
 export interface NamedVote {
@@ -703,7 +703,6 @@ export interface VoteResultFilter {
 }
 
 export interface DelegateFilter {
-	search_value: string | null;
 	legis_period: string | null;
 	day_offset: number | null;
 	supply_date: string | null;

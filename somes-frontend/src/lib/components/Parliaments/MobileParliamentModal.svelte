@@ -66,7 +66,7 @@
 		>
 			<div class="mb-3 flex items-center justify-between gap-3">
 				<Dialog.Title class="text-lg font-semibold text-gray-900 dark:text-gray-100">
-					Sitzplan
+					{t('parliament.seating')}
 				</Dialog.Title>
 				<Dialog.Close>
 					<ModalCloseButton class="p-1" />

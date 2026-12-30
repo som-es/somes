@@ -246,3 +246,33 @@ async fn test_per_delegate_aggregates_all_periods_into_one_delegate_row(pool: Pg
     assert_eq!(delegate.total_sessions, 2);
     assert!((delegate.normalized_absences - 1.5).abs() < 0.001);
 }
+
+#[sqlx::test(fixtures("fixtures/statistics_base.sql"))]
+async fn test_countries_filter_matches_any_given_country(pool: PgPool) {
+    let names = async |countries: Option<Vec<String>>| {
+        let filter = AbsenceFilter {
+            legis_period: Some("XXV".to_string()),
+            countries,
+            ..Default::default()
+        };
+        let mut names: Vec<String> = AbsenceService::per_delegate(&pool, &filter)
+            .await
+            .unwrap()
+            .into_iter()
+            .map(|r| r.delegate_name)
+            .collect();
+        names.sort();
+        names
+    };
+
+    let all = names(None).await;
+    assert_eq!(names(Some(vec![])).await, all);
+    assert_eq!(
+        names(Some(vec!["AUT".into()])).await,
+        ["Delegate A", "Delegate D"]
+    );
+    assert_eq!(
+        names(Some(vec!["AUT".into(), "DEU".into()])).await,
+        ["Delegate A", "Delegate B", "Delegate D"]
+    );
+}

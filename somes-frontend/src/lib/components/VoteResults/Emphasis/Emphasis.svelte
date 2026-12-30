@@ -220,7 +220,7 @@
 
 				{#if restPoints.length > 0}
 					<button class="text-md font-semibold" onclick={() => (open = !open)}>
-						<span>{open ? t('emphasis.less') : t('emphasis.more')} anzeigen</span>
+						<span>{open ? t('emphasis.less') : t('emphasis.more')}</span>
 					</button>
 				{/if}
 			</ul>

@@ -94,6 +94,27 @@ impl<'a, What, T: Clone + 'static + Encode<'a, Postgres> + Type<Postgres> + Send
     }
 }
 
+#[derive(Debug, Clone)]
+pub struct AnyOf(pub Option<Vec<String>>);
+
+impl<'a, What> Filterable<'a, What> for AnyOf {
+    fn should_return_any(&self) -> bool {
+        self.0.as_ref().is_none_or(Vec::is_empty)
+    }
+
+    fn to_query_part(&self, sql_column_name: &str, idx: usize) -> String {
+        let and = if idx == 0 { " " } else { " and " };
+        format!("{and}{sql_column_name} = ANY(${})", idx + 1)
+    }
+
+    fn bind(
+        &'a self,
+        bind_on_query: sqlx::query::QueryAs<'a, sqlx::Postgres, What, sqlx::postgres::PgArguments>,
+    ) -> sqlx::query::QueryAs<'a, sqlx::Postgres, What, sqlx::postgres::PgArguments> {
+        bind_on_query.bind(self.0.as_ref())
+    }
+}
+
 pub struct FilterArgument<'a, 'b, What> {
     value: &'a dyn Filterable<'b, What>,
     sql_column_name: &'static str,
@@ -176,9 +197,18 @@ impl<'b, T: Clone + 'static + Encode<'b, Postgres> + Type<Postgres> + Send + Syn
     }
 }
 
+impl<'b> IntoFilterArgument<'b> for AnyOf {
+    fn with_sql_column<'a, What>(
+        &'b self,
+        sql_column: &'static str,
+    ) -> FilterArgument<'a, 'b, What> {
+        FilterArgument::new(self, sql_column)
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{FilterArgument, IntoFilterArgument, Manual, build_filter};
+    use super::{AnyOf, FilterArgument, IntoFilterArgument, Manual, build_filter};
 
     pub struct CallToOrderFilter {
         legis_period: Option<String>,
@@ -228,5 +258,27 @@ mod tests {
         let manual_filter = manual.with_sql_column("");
         let filters: [FilterArgument<'_, '_, ()>; 1] = [manual_filter];
         assert_eq!(build_filter(&filters), " (m.is_nr OR m.is_gov_official)");
+    }
+
+    #[test]
+    fn test_build_filter_any_of() {
+        let gender = Some("m".to_string());
+        let countries = AnyOf(Some(vec!["AUT".to_string(), "DEU".to_string()]));
+        let manual = Manual("m.is_nr");
+        let filters: [FilterArgument<'_, '_, ()>; 3] = [
+            gender.with_sql_column("d.gender"),
+            countries.with_sql_column("d.constituency"),
+            manual.with_sql_column(""),
+        ];
+        assert_eq!(
+            build_filter(&filters),
+            " d.gender = $1 and d.constituency = ANY($2) and m.is_nr"
+        );
+
+        for empty in [AnyOf(None), AnyOf(Some(vec![]))] {
+            let filters: [FilterArgument<'_, '_, ()>; 1] =
+                [empty.with_sql_column("d.constituency")];
+            assert_eq!(build_filter(&filters), " true ");
+        }
     }
 }

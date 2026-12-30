@@ -5,14 +5,8 @@ import type { PageServerLoad } from './$types';
 import { redirect } from '@sveltejs/kit';
 import { or_error } from '$lib/api/load_error';
 
-export const load: PageServerLoad = async ({ fetch, params, setHeaders }) => {
+export const load: PageServerLoad = async ({ fetch, params }) => {
 	const parliament = params.parliament as Parliament;
-
-	if (process.env.NODE_ENV === 'production') {
-		setHeaders({
-			'cache-control': 'max-age=120'
-		});
-	}
 
 	if (params.ityp !== 'ME') {
 		redirect(301, `/${parliament}/gov_proposal/${params.gp}/ME/${params.inr}`);

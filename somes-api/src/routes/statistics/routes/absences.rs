@@ -7,7 +7,7 @@ use crate::{
     PgPoolConnection,
     routes::statistics::routes::error::StatisticsResponse,
     routes::statistics::routes::filtering::{
-        IntoFilterArgument, Manual, bind_values, build_filter,
+        AnyOf, IntoFilterArgument, Manual, bind_values, build_filter,
     },
 };
 
@@ -16,6 +16,8 @@ pub struct AbsenceFilter {
     legis_period: Option<String>,
     gender: Option<String>,
     party: Option<String>,
+    #[serde(default)]
+    countries: Option<Vec<String>>,
     is_desc: bool,
     normalized: bool,
 }
@@ -202,13 +204,21 @@ impl AbsenceService {
         pg: &sqlx::PgPool,
         filter: &AbsenceFilter,
     ) -> Result<Vec<AbsenceBase>, StatisticsResponse> {
+        let countries = AnyOf(filter.countries.clone());
         let filter_arg = filter.legis_period.with_sql_column("pf.legislative_period");
         let filter_arg1 = filter
             .party
             .with_sql_column("COALESCE(m.party, 'Regierungsmitglied')");
         let filter_arg2 = filter.gender.with_sql_column("d.gender");
-        let filter_arg3 = Manual("(m.is_nr OR m.is_gov_official)").with_sql_column("");
-        let filters = [filter_arg, filter_arg1, filter_arg2, filter_arg3];
+        let filter_arg3 = countries.with_sql_column("d.constituency");
+        let filter_arg4 = Manual("(m.is_nr OR m.is_gov_official)").with_sql_column("");
+        let filters = [
+            filter_arg,
+            filter_arg1,
+            filter_arg2,
+            filter_arg3,
+            filter_arg4,
+        ];
 
         let filter_str = build_filter(&filters);
 

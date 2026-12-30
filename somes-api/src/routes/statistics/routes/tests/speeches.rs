@@ -277,3 +277,33 @@ async fn test_government_member_displays_party_but_keeps_filter_bucket(pool: PgP
 
     assert!(party_results.is_empty());
 }
+
+#[sqlx::test(fixtures("fixtures/statistics_base.sql"))]
+async fn test_countries_filter_matches_any_given_country(pool: PgPool) {
+    let names = async |countries: Option<Vec<String>>| {
+        let filter = SpeechFilter {
+            legis_period: Some("XXV".to_string()),
+            countries,
+            ..Default::default()
+        };
+        let mut names: Vec<String> = SpeechService::per_delegate(&pool, &filter)
+            .await
+            .unwrap()
+            .into_iter()
+            .map(|r| r.delegate_name)
+            .collect();
+        names.sort();
+        names
+    };
+
+    let all = names(None).await;
+    assert_eq!(names(Some(vec![])).await, all);
+    assert_eq!(
+        names(Some(vec!["AUT".into()])).await,
+        ["Delegate A", "Delegate D"]
+    );
+    assert_eq!(
+        names(Some(vec!["AUT".into(), "DEU".into()])).await,
+        ["Delegate A", "Delegate B", "Delegate D"]
+    );
+}

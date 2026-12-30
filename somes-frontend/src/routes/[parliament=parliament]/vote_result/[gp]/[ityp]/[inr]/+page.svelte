@@ -3,7 +3,7 @@
 	import { breadcrumb_json_ld } from '$lib/seo/breadcrumbs';
 	import { json_ld_script } from '$lib/seo/delegate';
 	import { meta_description } from '$lib/seo/text';
-	import { t } from '$lib/i18n/i18n.svelte';
+	import { getLocale, t } from '$lib/i18n/i18n.svelte';
 	import { errorToNull, url } from '$lib/api/api';
 	import { aiViewEnabledStore, currentDelegateStore, seatColorModeStore } from '$lib/stores/stores';
 	import { gotoHistory } from '$lib/goto';
@@ -22,6 +22,7 @@
 	import star from '$lib/assets/misc_icons/star.svg?raw';
 	import starFilled from '$lib/assets/misc_icons/starFilled.svg?raw';
 	import Documents from '$lib/components/Documents/Documents.svelte';
+	import { is_pdf } from '$lib/components/Documents/pdf';
 	import { dashDateToDotDate } from '$lib/date';
 	import InfoBadges from '$lib/components/VoteResults/InfoTiles/InfoBadges.svelte';
 	import ReferencedByBar from '$lib/components/Bars/ReferencedByBar.svelte';
@@ -97,7 +98,7 @@
 		});
 		return Array.from(codes)
 			.map((code) => ({ code, name: countryName(code) }))
-			.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+			.sort((a, b) => a.name.localeCompare(b.name, getLocale()));
 	});
 
 	let uniqueParties = $derived.by(() => {
@@ -492,7 +493,7 @@
 											style="width:24px; height:24px;">{@html checkmarkIcon}</span
 										>
 										{#if !del.isNamedVote}
-											<span class="text-xs font-light"> (Klub) </span>
+											<span class="text-xs font-light">{t('vote_result.byClub')}</span>
 										{/if}
 									{:else if del.absent === true}
 										<span class="text-xs font-medium text-gray-500 dark:text-gray-200"
@@ -904,7 +905,9 @@
 							{#snippet speechHeader(speech)}
 								{@const speechDelegate = delegates.find((d) => d.id === speech.speech.delegate_id)}
 								{#if speechDelegate}
-									{@const party = speechDelegate.party?.trim() ? speechDelegate.party : 'Ohne Klub'}
+									{@const party = speechDelegate.party?.trim()
+										? speechDelegate.party
+										: t('delegate.withoutParty')}
 									<div class="flex min-w-0 items-center gap-2">
 										<img
 											src={data.parliament == 'at'
@@ -941,11 +944,13 @@
 						</SpeechesPreview>
 					</div>
 				{/if}
-				<div
-					class="w-full grow basis-full rounded-xl bg-primary-300 p-3 lg:basis-[calc(66%-0.375rem)] dark:bg-primary-500"
-				>
-					<Documents {documents} />
-				</div>
+				{#if documents.some(is_pdf)}
+					<div
+						class="w-full grow basis-full rounded-xl bg-primary-300 p-3 lg:basis-[calc(66%-0.375rem)] dark:bg-primary-500"
+					>
+						<Documents {documents} />
+					</div>
+				{/if}
 				{#if articleLinks.length > 0}
 					<div
 						class="w-full grow basis-full rounded-xl bg-primary-300 px-5 pt-4 pb-3 lg:min-w-[15rem] lg:basis-[calc(33%-0.375rem)] dark:bg-primary-500"

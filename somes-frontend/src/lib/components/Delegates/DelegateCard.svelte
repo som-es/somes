@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { t } from '$lib/i18n/i18n.svelte';
+	import { divisionName, roleName } from '$lib/i18n/germanTerms';
 	import { partyToColor, partyColors as globalPartyColors } from '$lib/partyColor';
 	import type { Delegate, DelegateFavo, DelegateQA } from '$lib/types';
 	import { currentDelegateStore } from '$lib/stores/stores';
@@ -143,7 +144,7 @@
 				src={imgSrc}
 				onerror={handleImgError}
 				class="w-42 rounded-full md:w-46"
-				alt="Image of politician {delegate.name}"
+				alt={t('delegate.imageAlt', { name: delegate.name })}
 			/>
 			<span class="absolute bottom-0 rounded px-1 text-[10px]">
 				{#if delegate.image_copyright}
@@ -190,7 +191,7 @@
 			{#each mandates ?? [] as mandate}
 				<div class="mt-1 flex w-full items-center">
 					<h6 class="text-base text-wrap xl:leading-tight">
-						{mandate.name}
+						{mandate.name ? roleName(mandate.name) : ''}
 					</h6>
 				</div>
 			{/each}
@@ -207,7 +208,7 @@
 			{/if}
 			{#if delegate.divisions != null && delegate.divisions.length > 0}
 				<hr class="my-1 !border-t-2 border-gray-500" />
-				<h3>{delegate.divisions.join(', ')}</h3>
+				<h3>{delegate.divisions.map(divisionName).join(', ')}</h3>
 			{/if}
 		</div>
 
@@ -265,7 +266,7 @@
 				<Dialog.Root>
 					<Dialog.Trigger>
 						<div class="rounded-xl bg-primary-600 p-2 px-3 text-white">
-							<h4>Vorstellung</h4>
+							<h4>{t('delegate.introduction')}</h4>
 						</div>
 					</Dialog.Trigger>
 					<Dialog.Portal>

@@ -62,10 +62,7 @@
 				<Topics {topics} />
 			</div>
 			<div class="flex h-8 items-center justify-end rounded-xl px-2">
-				<MovingArrowButton
-					text="Mehr Details"
-					onclick={() => onShowDetails(govProposal, delegate)}
-				/>
+				<MovingArrowButton onclick={() => onShowDetails(govProposal, delegate)} />
 			</div>
 		</div>
 	</div>

@@ -19,15 +19,8 @@
 		delegates?: Delegate[];
 	}
 
-	let {
-		speeches,
-		totalCount,
-		title = t('speeches.title'),
-		delegateId,
-		maxPage,
-		speechHeader,
-		delegates
-	}: Props = $props();
+	let { speeches, totalCount, title, delegateId, maxPage, speechHeader, delegates }: Props =
+		$props();
 
 	const PREVIEW_COUNT = 2;
 	let previewSpeeches = $derived(speeches.slice(0, PREVIEW_COUNT));
@@ -47,7 +40,7 @@
 							aiGenText={t('speeches.aiHint')}
 						/>
 					{/if}
-					{title}
+					{title ?? t('speeches.title')}
 				</h2>
 			</div>
 			<h2 class="text-sm text-gray-800 dark:text-gray-300">

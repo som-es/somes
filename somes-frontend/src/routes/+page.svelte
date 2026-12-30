@@ -14,7 +14,7 @@
 	import EditButton from '$lib/components/Events/EditButton.svelte';
 	import { getUser } from '$lib/api/authed';
 	import { formatDate } from '$lib/date';
-	import { t } from '$lib/i18n/i18n.svelte';
+	import { getLocale, t } from '$lib/i18n/i18n.svelte';
 	import LanguageSwitcher from '$lib/components/UI/LanguageSwitcher.svelte';
 	import { json_ld_script } from '$lib/seo/delegate';
 	import AppBadges from '$lib/components/Apps/AppBadges.svelte';
@@ -113,33 +113,38 @@
 	);
 
 	// 4. Board Members
-	const boardMembers: Member[] = [
+	const boardMembers: Member[] = $derived([
 		{
 			name: 'Daniel Atzwanger',
-			role: 'Obperson',
-			subRole: 'Kommunikation, Organisation',
+			role: t('landing.role.chair'),
+			subRole: t('landing.role.communication'),
 			image: ''
 		},
 		{
 			name: 'Clemens Bauer',
-			role: 'Obperson',
-			subRole: 'Moderation, Öffentlichkeitsarbeit',
+			role: t('landing.role.chair'),
+			subRole: t('landing.role.moderation'),
 			image: ''
 		},
 		{
 			name: 'Florian Nagy',
-			role: 'Obperson',
-			subRole: 'Plattformentwicklung, technische Leitung',
+			role: t('landing.role.chair'),
+			subRole: t('landing.role.platform'),
 			image: ''
 		},
-		{ name: 'Martin Zambal', role: 'Kassier', subRole: 'Finanzen, Förderanträge', image: '' }
-	];
+		{
+			name: 'Martin Zambal',
+			role: t('landing.role.treasurer'),
+			subRole: t('landing.role.finance'),
+			image: ''
+		}
+	]);
 
-	const devTeamMembers: Member[] = [
+	const devTeamMembers: Member[] = $derived([
 		{ name: 'Fabian Cemerka', role: 'Fullstack Developer', image: '' },
-		{ name: 'Christoph Handschuh', role: 'Frontend & KI Developer', image: '' },
-		{ name: 'Florian Nagy', role: 'Data Scraping, Fullstack & KI Developer', image: '' }
-	];
+		{ name: 'Christoph Handschuh', role: t('landing.role.frontend'), image: '' },
+		{ name: 'Florian Nagy', role: t('landing.role.fullstack'), image: '' }
+	]);
 
 	// --- STATE MANAGEMENT (RUNES) ---
 
@@ -375,7 +380,7 @@
 								>{t('landing.platform.nextSession')}</span
 							>
 							<span class="text-xl font-bold text-white">
-								{nextPlenaryDate.toLocaleDateString('de-AT', {
+								{nextPlenaryDate.toLocaleDateString(getLocale() === 'de' ? 'de-AT' : 'en-AT', {
 									weekday: 'long',
 									day: 'numeric',
 									month: 'long'
@@ -559,9 +564,12 @@
 									class="rounded-lg border border-secondary-100 bg-secondary-50 px-3 py-1 text-center font-bold text-secondary-800 dark:border-secondary-700 dark:bg-secondary-900 dark:text-secondary-100"
 								>
 									<div class="text-xs uppercase">
-										{new Date(dialogEvent.event.event_date).toLocaleDateString('de-AT', {
-											month: 'short'
-										})}
+										{new Date(dialogEvent.event.event_date).toLocaleDateString(
+											getLocale() === 'de' ? 'de-AT' : 'en-AT',
+											{
+												month: 'short'
+											}
+										)}
 									</div>
 									<div class="text-xl">{new Date(dialogEvent.event.event_date).getDate()}</div>
 								</div>

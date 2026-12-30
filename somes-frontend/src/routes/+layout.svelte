@@ -17,7 +17,7 @@
 	import { getParliament } from '$lib/api/parliament';
 	import CacheInvalidation from '$lib/components/CacheInvalidation/CacheInvalidation.svelte';
 	import { browser } from '$app/environment';
-	import { t } from '$lib/i18n/i18n.svelte';
+	import { syncLang, t } from '$lib/i18n/i18n.svelte';
 	import { dev } from '$app/environment';
 	import { canonical_url, robots_directive } from '$lib/seo/canonical';
 	import { APP_STORE_ID } from '$lib/apps';
@@ -68,6 +68,7 @@
 	});
 
 	$effect(() => syncTheme());
+	$effect(() => syncLang());
 </script>
 
 <RenewToken />

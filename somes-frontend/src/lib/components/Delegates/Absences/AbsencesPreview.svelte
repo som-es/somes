@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from '$lib/i18n/i18n.svelte';
-	import { getParliament, type Parliament } from '$lib/api/parliament';
+	import type { Parliament } from '$lib/api/parliament';
 	import { cachedPlenarySessions } from '$lib/caching/plenarySessions';
 	import { formatDate } from '$lib/date';
 	import type { Absence, Delegate, PlenarySession } from '$lib/types';
@@ -53,7 +53,7 @@
 
 	let allPlenarySessions: Record<string, PlenarySession[]> | null = $state(null);
 	onMount(async () => {
-		if (getParliament() == 'eu') {
+		if (parliament === 'eu' || absences.some((absence) => !absence.council)) {
 			allPlenarySessions = await cachedPlenarySessions();
 		}
 	});
@@ -68,13 +68,23 @@
 		}
 	});
 
-	const sessionText = (council) => {
-		switch (parliament) {
-			case 'at': {
-				return council === 'NR' ? t('absences.nationalratSession') : t('absences.bundesratSession');
-			}
-			case 'eu':
-				return t('absences.plenarySession');
+	let councilBySession = $derived(
+		new Map(
+			Object.values<PlenarySession[]>(allPlenarySessions ?? {})
+				.flat()
+				.map((session) => [session.id, session.council])
+		)
+	);
+
+	const sessionText = (absence: Absence) => {
+		if (parliament === 'eu') return t('absences.plenarySession');
+		switch (absence.council ?? councilBySession.get(absence.plenary_session_id)) {
+			case 'NR':
+				return t('absences.nationalratSession');
+			case 'BR':
+				return t('absences.bundesratSession');
+			default:
+				return t('absences.session');
 		}
 	};
 
@@ -132,7 +142,7 @@
 								<div class="h-2 w-2 rounded-full bg-red-500/80"></div>
 								{#if inr}
 									<span class="font-medium text-primary-900 dark:text-primary-100">
-										{inr}. {sessionText(absence.council)}
+										{inr}. {sessionText(absence)}
 									</span>
 								{/if}
 							</div>

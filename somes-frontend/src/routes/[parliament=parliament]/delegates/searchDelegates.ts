@@ -1,3 +1,4 @@
+import { t } from '$lib/i18n/i18n.svelte';
 import { defaultGp } from '$lib/api/parliament';
 import type { Delegate, FullMandate, LegisPeriod } from '$lib/types';
 
@@ -124,7 +125,7 @@ export function getMandatePeriods(
 		!delegate.active_mandates ||
 		delegate.mandates.length === 0
 	) {
-		return 'unbekannt';
+		return '';
 	}
 
 	// e.g. party switches during gp or ministry changes would result in the same start and end date combination
@@ -132,6 +133,7 @@ export function getMandatePeriods(
 
 	const mandates = compressMandates(delegate.mandates);
 
+	const unknown = t('delegates.mandate.unknown');
 	// GP-skipping mandates always have a continous start and end date (at least for AT - compressing also for EU)
 	const mandatePeriods = mandates
 		.filter((mandate) => {
@@ -143,13 +145,13 @@ export function getMandatePeriods(
 				: null;
 			const endPeriod = mandate.end_date
 				? findPeriodForDate(new Date(mandate.end_date), periods)
-				: 'dato';
+				: t('delegates.mandate.present');
 			if (!startPeriod && !endPeriod) {
 				return null;
 			}
 
-			if (!startPeriod) return `unbekannt - ${endPeriod || 'unbekannt'}`;
-			return `${startPeriod} - ${endPeriod || 'unbekannt'}`;
+			if (!startPeriod) return `${unknown} - ${endPeriod || unknown}`;
+			return `${startPeriod} - ${endPeriod || unknown}`;
 		})
 		.filter((val) => {
 			if (!val) {

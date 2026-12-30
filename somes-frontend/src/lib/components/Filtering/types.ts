@@ -7,7 +7,7 @@ export type GenericFilterGroup<T extends string | boolean> = {
 	advanced?: boolean;
 	id?: string;
 	data?: Record<string, string>;
-	options: { title: string; value: T | undefined }[];
+	options: { title: string; value: T | undefined; disabledText?: string }[];
 };
 
 export interface FilterInfo<T> {

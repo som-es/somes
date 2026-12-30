@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { LineChart } from 'layerchart';
 	import { partyColors } from '$lib/partyColor';
+	import { formatTick, formatValue, periodRank, type ValueType } from '../helpers';
 
 	type ChartItem = {
 		category: string;
@@ -14,40 +15,16 @@
 	let {
 		data,
 		height = 520,
-		selectedCategory
+		selectedCategory,
+		metricLabel,
+		valueType = 'number'
 	}: {
 		data: ChartItem[];
 		height?: number;
 		selectedCategory: string;
+		metricLabel: string;
+		valueType?: ValueType;
 	} = $props();
-
-	const periodOrder = ['XX', 'XXI', 'XXII', 'XXIII', 'XXIV', 'XXV', 'XXVI', 'XXVII', 'XXVIII'];
-
-	function romanToNumber(value: string) {
-		const romanValues: Record<string, number> = {
-			I: 1,
-			V: 5,
-			X: 10,
-			L: 50,
-			C: 100,
-			D: 500,
-			M: 1000
-		};
-		let total = 0;
-		let previous = 0;
-		for (const char of value.toUpperCase().split('').reverse()) {
-			const current = romanValues[char];
-			if (!current) return null;
-			total += current < previous ? -current : current;
-			previous = current;
-		}
-		return total;
-	}
-
-	function periodRank(gp: string) {
-		const knownIndex = periodOrder.indexOf(gp);
-		return knownIndex === -1 ? (romanToNumber(gp) ?? Number.MIN_SAFE_INTEGER) : knownIndex;
-	}
 
 	let lineData = $derived(
 		[...data]
@@ -58,6 +35,8 @@
 				party: item.party
 			}))
 	);
+
+	const isDuration = $derived(valueType === 'duration');
 
 	const cRange = $derived.by(() => {
 		if (selectedCategory === 'delegate') {
@@ -87,7 +66,17 @@
 					class: 'fill-black dark:fill-white stroke-none text-xs font-semibold'
 				}
 			},
+			tooltip: {
+				item: {
+					label: metricLabel,
+					...(isDuration && {
+						format: (value: number | string) =>
+							typeof value === 'number' ? formatValue(value, valueType) : value
+					})
+				}
+			},
 			yAxis: {
+				...(isDuration && { format: (value: number) => formatTick(value, valueType) }),
 				tickLabelProps: {
 					class: 'fill-black dark:fill-white stroke-none text-xs font-semibold'
 				}

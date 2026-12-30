@@ -15,17 +15,11 @@ let internalCache: {
 
 const CACHE_DURATION_MS = 1000 * 60 * 10;
 
-export const load: PageServerLoad = async ({ fetch, setHeaders }) => {
+export const load: PageServerLoad = async ({ fetch }) => {
 	const now = Date.now();
 	if (internalCache && now - internalCache.timestamp < CACHE_DURATION_MS) {
 		return internalCache.data;
 	}
-	if (process.env.NODE_ENV === 'production') {
-		setHeaders({
-			'cache-control': 'max-age=320'
-		});
-	}
-
 	const [nextPlenarDate, latestVotes, latestMinisterialProposals, latestDecrees, somesEvents] =
 		await Promise.all([
 			next_plenar_date(fetch, 'at'),

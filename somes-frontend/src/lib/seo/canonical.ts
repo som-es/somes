@@ -1,3 +1,4 @@
+import { unsupportedStatistic } from '$lib/statisticsSupport';
 import { SITE_URL } from './sitemap';
 
 const CONTENT_PARAMS: Record<string, string[]> = {
@@ -18,9 +19,13 @@ function is_deep_list_page(url: URL, routeId: string): boolean {
 	return PAGINATED_LISTS.has(routeId) && Number(url.searchParams.get('page')) > 1;
 }
 
-/** `noindex, follow` for page 2+ of paginated lists, otherwise null. */
+function is_noindex(url: URL, routeId: string): boolean {
+	return is_deep_list_page(url, routeId) || unsupportedStatistic(url.pathname) !== null;
+}
+
+/** `noindex, follow` for page 2+ of paginated lists and statistics without data, otherwise null. */
 export function robots_directive(url: URL, routeId: string | null): string | null {
-	if (routeId && is_deep_list_page(url, routeId)) return 'noindex, follow';
+	if (routeId && is_noindex(url, routeId)) return 'noindex, follow';
 	return null;
 }
 
@@ -36,7 +41,7 @@ const NOT_INDEXABLE = new Set([
 export function canonical_url(url: URL, routeId: string | null, status = 200): string | null {
 	if (!routeId || status >= 400 || NOT_INDEXABLE.has(routeId)) return null;
 	// A noindexed page must not also point a canonical elsewhere (mixed signals).
-	if (is_deep_list_page(url, routeId)) return null;
+	if (is_noindex(url, routeId)) return null;
 
 	const query = new URLSearchParams();
 	for (const key of CONTENT_PARAMS[routeId] ?? []) {

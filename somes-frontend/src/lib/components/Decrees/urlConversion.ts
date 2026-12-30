@@ -1,14 +1,22 @@
 import { page } from '$app/state';
 import { plink } from '$lib/api/parliament';
+import {
+	DEFAULT_SORT,
+	listParam,
+	pageParam,
+	setSearchAndSort,
+	type SortOrder
+} from '$lib/listParams';
 import type { DecreeFilter } from '../Delegates/Decrees/types';
 
 export function convertDecreeFilterToUrl(
 	filter: DecreeFilter | null,
 	searchValue: string,
 	currentUrl: URL | undefined,
-	sort: 'Desc' | 'Asc' | 'relevance' = 'relevance'
+	sort: SortOrder = 'relevance'
 ): URL {
 	const nextUrl = currentUrl ? currentUrl : new URL(plink('/history/decrees'), page.url.origin);
+	const currentParams = new URLSearchParams(nextUrl.search);
 	nextUrl.search = '';
 
 	// No stored filter: link to the clean URL, the server applies the same defaults.
@@ -17,7 +25,7 @@ export function convertDecreeFilterToUrl(
 	nextUrl.searchParams.set('page', '1');
 
 	if (!filter) {
-		nextUrl.searchParams.set('sort', 'Desc');
+		nextUrl.searchParams.set('sort', DEFAULT_SORT);
 		return nextUrl;
 	}
 	nextUrl.searchParams.set('page', filter.page?.toString() ?? '1');
@@ -40,15 +48,19 @@ export function convertDecreeFilterToUrl(
 		nextUrl.searchParams.set('date_to', filter.date_to);
 	}
 
-	// enforce with frontend => add user sorting
-	if (searchValue.length === 0 || sort === 'Desc') {
-		nextUrl.searchParams.set('sort', 'Desc');
-	} else if (sort === 'Asc') {
-		nextUrl.searchParams.set('sort', 'Asc');
-	}
-	// else relevance: no sort param, backend uses relevance ranking
-
-	nextUrl.searchParams.set('search', searchValue);
+	setSearchAndSort(nextUrl, searchValue, sort, currentParams);
 
 	return nextUrl;
+}
+
+export function decreeFilterFromParams(params: URLSearchParams): DecreeFilter {
+	return {
+		gov_officials: null,
+		legis_period: params.get('decree[gp][in][0]'),
+		topics: listParam(params, 'filter_topics'),
+		departments: listParam(params, 'decree[ministrial_issuer][in]'),
+		date_from: params.get('date_from'),
+		date_to: params.get('date_to'),
+		page: pageParam(params)
+	};
 }

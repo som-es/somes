@@ -15,28 +15,28 @@
 	let selectedCategory = $state('delegate');
 	let selectedChartMode = $state<ChartMode>('bar');
 
-	const categoryOptions = [
+	const categoryOptions = $derived([
 		{ value: 'delegate', label: t('statistics.orientation.category.delegate') },
 		{ value: 'party', label: t('statistics.orientation.category.party') },
 		{ value: 'gender', label: t('statistics.orientation.category.gender') },
 		{ value: 'age', label: t('statistics.orientation.category.age') }
-	];
+	]);
 
-	const chartDescriptions = {
+	const chartDescriptions = $derived({
 		delegate: t('statistics.orientation.desc.delegate'),
 		party: t('statistics.orientation.desc.party'),
 		gender: t('statistics.orientation.desc.gender'),
 		age: t('statistics.orientation.desc.age'),
 		spectrum: t('statistics.orientation.desc.spectrum'),
 		donut: t('statistics.orientation.desc.donut')
-	};
+	});
 
 	const orientationOptions: {
 		value: Orientation;
 		label: string;
 		valueLabel: string;
 		description: string;
-	}[] = [
+	}[] = $derived([
 		{
 			value: 'left',
 			label: t('statistics.orientation.axis.left'),
@@ -61,7 +61,7 @@
 			valueLabel: t('statistics.orientation.axis.authoritarianValue'),
 			description: t('statistics.orientation.axis.authoritarianDesc')
 		}
-	];
+	]);
 
 	let selectedOrientation = $state<Orientation>('left');
 
@@ -203,7 +203,9 @@
 		<section
 			class="mb-5 rounded-xl border border-gray-300 bg-surface-50 p-4 shadow-sm dark:border-surface-700 dark:bg-surface-700/60"
 		>
-			<p class="text-sm font-semibold text-gray-600 dark:text-gray-300">Position</p>
+			<p class="text-sm font-semibold text-gray-600 dark:text-gray-300">
+				{t('statistics.orientation.position')}
+			</p>
 			<div
 				class="mt-2 flex flex-wrap gap-1 rounded-xl border border-primary-300 p-1 dark:border-primary-400"
 			>

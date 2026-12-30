@@ -21,13 +21,8 @@ import { cachedPartyColors } from '$lib/caching/party_color';
 import { cachedPlenarySessions } from '$lib/caching/plenarySessions';
 import { getMandateLatestPeriod } from './searchDelegates';
 
-export const load: PageServerLoad = async ({ fetch, url, setHeaders, params, locals }) => {
+export const load: PageServerLoad = async ({ fetch, url, params, locals }) => {
 	const parliament = params.parliament as Parliament;
-	if (process.env.NODE_ENV === 'production') {
-		setHeaders({
-			'cache-control': 'max-age=120'
-		});
-	}
 	const delegateId = url.searchParams.get('delegate');
 	let gp = url.searchParams.get('gp');
 	let date = url.searchParams.get('date');

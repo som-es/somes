@@ -99,7 +99,7 @@
 		});
 		return Array.from(codes)
 			.map((code) => ({ code, name: countryName(code) }))
-			.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+			.sort((a, b) => a.name.localeCompare(b.name, getLocale()));
 	});
 
 	let selectedSearchPeriod = $derived<string[]>([data.gp || defaultGp()]);
@@ -295,29 +295,34 @@
 		d.setDate(d.getDate() + dayOffset);
 		return d;
 	});
-	let inputValue = $derived(maybeCurrentDelegateFilter.search_value ?? '');
+	let inputValue = $derived(delegate?.name ?? '');
+	$effect(() => {
+		if (isSearchPopupOpen) return;
+		inputValue = delegate?.name ?? '';
+		searchInput = '';
+	});
 
 	let activeTab = $state<'analysis' | 'activities' | 'gov'>('analysis');
 
-	// Watcher to reset tab if the delegate doesn't have gov info but tab is gov
+	let hasGovRole = $derived(
+		delegate?.council === 'gov' ||
+			(delegate?.mandates?.some((mandate) => mandate.is_gov_official) ?? false)
+	);
+	let hasNoGovActivity = $derived(
+		generalGovOfficialInfo?.gov_proposals?.length === 0 &&
+			generalGovOfficialInfo?.decrees?.length === 0
+	);
+
+	// Watcher to reset tab if the delegate doesn't have a gov role but tab is gov
 	$effect(() => {
-		if (delegate && activeTab === 'gov') {
-			if (
-				delegate.council !== 'gov' &&
-				!(
-					generalGovOfficialInfo?.gov_proposals && generalGovOfficialInfo.gov_proposals.length > 0
-				) &&
-				!(generalGovOfficialInfo?.decrees && generalGovOfficialInfo.decrees.length > 0)
-			) {
-				activeTab = 'analysis';
-			}
+		if (delegate && activeTab === 'gov' && !hasGovRole) {
+			activeTab = 'analysis';
 		}
 	});
 
 	let maybeCurrentDelegateFilter = $derived(
 		currentDelegateFilterStore.value ?? {
 			day_offset: maxDayOffset,
-			search_value: '',
 			legis_period: data.gp ?? defaultGp(),
 			supply_date: data.date
 		}
@@ -435,13 +440,17 @@
 		currentDelegateFilterStore.value = maybeCurrentDelegateFilter;
 	};
 
+	let lastLoadedDelegate: Delegate | null = null;
+
 	function updateDelegateIdInUrl(delegate: Delegate) {
 		const url = new URL(window.location.href);
 		const newId = delegate.id.toString();
 
-		if (url.searchParams.get('delegate') === newId) return;
-		url.searchParams.set('delegate', delegate.id.toString());
-		goto(url.toString(), { noScroll: true, replaceState: true });
+		const currentId = url.searchParams.get('delegate');
+		if (currentId === newId) return;
+		url.searchParams.set('delegate', newId);
+		const isSelection = currentId !== null && lastLoadedDelegate === data.delegate;
+		goto(url.toString(), { noScroll: true, replaceState: !isSelection });
 		currentDelegateStore.value = delegate;
 	}
 
@@ -455,10 +464,6 @@
 			}
 
 			if (delegate && (prevSelectedDelegateId != delegate.id || locale !== prevLocale)) {
-				const newFilter = { ...maybeCurrentDelegateFilter };
-				newFilter.search_value = delegate.name;
-				currentDelegateFilterStore.value = newFilter;
-
 				prevSelectedDelegateId = delegate.id;
 				prevLocale = locale;
 
@@ -507,11 +512,15 @@
 		});
 	});
 
+	$effect(() => {
+		lastLoadedDelegate = data.delegate;
+	});
+
 	const title = $derived(
 		data.parliament == 'at' ? t('delegates.title.at') : t('delegates.title.eu')
 	);
 
-	let seo = $derived(data.delegate ? delegate_seo(data.delegate, data.parliament) : null);
+	let seo = $derived(data.delegate ? delegate_seo(data.delegate, data.parliament, getLocale()) : null);
 
 	let updatedAt = $derived.by(() => {
 		const latest = delegates.reduce<string | null>(
@@ -582,7 +591,7 @@
 							<MultiSelectFilter
 								items={periods.map((p) => ({ value: p.gp, label: p.gp })).reverse()}
 								bind:value={selectedSearchPeriod}
-								allLabel="Alle Perioden"
+								allLabel={t('delegates.allPeriods')}
 							/>
 						</div>
 						<!-- Parteien Filter -->
@@ -592,7 +601,7 @@
 							<MultiSelectFilter
 								items={uniqueParties.map((p) => ({ value: p.name, label: p.name, color: p.color }))}
 								bind:value={selectedPartiesNames}
-								allLabel="Alle Parteien"
+								allLabel={t('delegates.allParties')}
 								onValueChange={(value) => {
 									selectedParties = uniqueParties.filter((party) => value.includes(party.name));
 								}}
@@ -613,7 +622,7 @@
 								<MultiSelectFilter
 									items={uniqueCountries.map((c) => ({ value: c.code, label: c.name }))}
 									bind:value={selectedCountries}
-									allLabel="Alle Länder"
+									allLabel={t('filter.allCountries')}
 								/>
 							</div>
 						{/if}
@@ -666,7 +675,6 @@
 										currentDelegateStore.value = d;
 
 										const newFilter = { ...maybeCurrentDelegateFilter };
-										newFilter.search_value = d.name;
 										newFilter.legis_period = gp;
 										newFilter.day_offset = newDayOffset;
 										currentDelegateFilterStore.value = newFilter;
@@ -677,7 +685,7 @@
 								>
 									<!-- disable mandate infor on mobile -->
 									<div class="hidden flex-col flex-wrap items-end gap-1 sm:flex">
-										{#if govMandates !== '' && govMandates !== 'unbekannt'}
+										{#if govMandates !== ''}
 											<div class="text-sm font-medium text-gray-800 dark:text-gray-200">
 												{govMandates}
 												<span class="font-light text-gray-700 dark:text-gray-300">
@@ -686,7 +694,7 @@
 											</div>
 										{/if}
 
-										{#if nrMandates !== '' && nrMandates !== 'unbekannt'}
+										{#if nrMandates !== ''}
 											<div class="text-sm font-medium text-gray-800 dark:text-gray-200">
 												{nrMandates}
 
@@ -711,9 +719,7 @@
 			<div class="hidden lg:block">
 				<SearchBar
 					oninput={(e) => {
-						maybeCurrentDelegateFilter.search_value = e.currentTarget.value;
 						searchInput = e.currentTarget.value;
-						currentDelegateFilterStore.value = maybeCurrentDelegateFilter;
 					}}
 					onfocus={() => (isSearchPopupOpen = true)}
 					bind:searchValue={inputValue}
@@ -727,8 +733,6 @@
 					onclick={() => {
 						inputValue = '';
 						searchInput = '';
-						maybeCurrentDelegateFilter.search_value = '';
-						currentDelegateFilterStore.value = maybeCurrentDelegateFilter;
 						isSearchPopupOpen = true;
 					}}
 				>
@@ -780,9 +784,7 @@
 						<div class="mb-2">
 							<SearchBar
 								oninput={(e) => {
-									maybeCurrentDelegateFilter.search_value = e.currentTarget.value;
 									searchInput = e.currentTarget.value;
-									currentDelegateFilterStore.value = maybeCurrentDelegateFilter;
 								}}
 								bind:searchValue={inputValue}
 								placeholder={t('delegates.searchDelegates')}
@@ -1013,9 +1015,7 @@
 				>
 					{t('delegates.activities')}
 				</button>
-				{#if delegate?.council === 'gov' || delegate?.mandates?.find((mandate) => {
-						return mandate.is_gov_official;
-					}) !== undefined}
+				{#if hasGovRole}
 					<button
 						class="flex-1 rounded-lg px-4 py-2.5 text-sm font-medium {activeTab === 'gov'
 							? 'bg-primary-600 text-white'
@@ -1029,6 +1029,13 @@
 
 			<!-- Tab Content -->
 			<div class="contents" hidden={activeTab !== 'gov'}>
+				{#if delegate && hasNoGovActivity}
+					<div
+						class="title-item w-full rounded-xl bg-primary-300 p-5 text-gray-900 dark:bg-primary-500 dark:text-gray-100"
+					>
+						{t('delegates.gov.noActivity')}
+					</div>
+				{/if}
 				{#if generalGovOfficialInfo?.gov_proposals && generalGovOfficialInfo.gov_proposals.length > 0 && delegate}
 					<div class="title-item w-full rounded-xl bg-primary-300 p-5 dark:bg-primary-500">
 						<GovProposalPreview govProposals={generalGovOfficialInfo.gov_proposals} {delegate} />

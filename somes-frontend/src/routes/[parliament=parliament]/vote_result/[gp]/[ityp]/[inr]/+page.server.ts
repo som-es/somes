@@ -8,14 +8,9 @@ import type { PageServerLoad } from './$types';
 import { cachedPartyColors } from '$lib/caching/party_color';
 import { or_error } from '$lib/api/load_error';
 
-export const load: PageServerLoad = async ({ fetch, params, setHeaders }) => {
+export const load: PageServerLoad = async ({ fetch, params }) => {
 	const parliament = params.parliament as Parliament;
 
-	if (process.env.NODE_ENV === 'production') {
-		setHeaders({
-			'cache-control': 'max-age=120'
-		});
-	}
 	const cachedSeats = await cachedAllSeats(false, fetch, parliament);
 	const voteResult = or_error(
 		await vote_result_by_path(params.gp, params.ityp, params.inr, fetch, parliament)

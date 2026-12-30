@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n/i18n.svelte';
 	import { address, url } from '$lib/api/api';
 	import type { Decree, DecreeDelegate } from './types';
 	import { dashDateToDotDate } from '$lib/date';
@@ -77,7 +78,7 @@
 					src={parliament == 'at'
 						? `${url}assets/${decree.delegate.id}.jpg`
 						: decree.delegate.image_url}
-					alt="Image of delegate {decree.delegate.name}"
+					alt={t('delegate.imageAlt', { name: decree.delegate.name })}
 				/>
 				<span class="bottom-0 rounded text-[8px]">
 					{#if decree.delegate.image_copyright}

@@ -19,9 +19,13 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const response = await resolve(event, {
 		transformPageChunk: ({ html }) =>
 			with_open_graph(
-				html.replace('class=""', `class="${theme}"`).replace('lang="en"', `lang="${lang}"`)
+				html.replace('class=""', `class="${theme === 'dark' ? 'dark' : 'light'}"`).replace('lang="en"', `lang="${lang}"`)
 			)
 	});
+
+	if (response.headers.get('content-type')?.startsWith('text/html')) {
+		response.headers.set('cache-control', 'private, no-cache');
+	}
 
 	return response;
 };

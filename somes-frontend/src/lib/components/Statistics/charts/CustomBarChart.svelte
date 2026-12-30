@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { BarChart } from 'layerchart';
 	import { t } from '$lib/i18n/i18n.svelte';
+	import { formatTick, formatValue, tickStep, type ValueType } from '../helpers';
 
 	type ChartItem = {
 		category: string;
@@ -19,7 +20,8 @@
 		chartDescription,
 		infoQuestion = null,
 		infoAnswer = null,
-		headingTag = 'h2'
+		headingTag = 'h2',
+		valueType = 'number'
 	}: {
 		data: ChartItem[];
 		height?: number;
@@ -29,6 +31,7 @@
 		infoQuestion?: string | null;
 		infoAnswer?: string | null;
 		headingTag?: 'h2' | 'h3';
+		valueType?: ValueType;
 	} = $props();
 
 	let hoveredIndex = $state<number | null>(null);
@@ -50,24 +53,6 @@
 	let chartRowHeight = $derived(`${chartRowHeightPx}px`);
 	let barInsetY = $derived(Math.max(0, (chartRowHeightPx - barHeightPx) / 2));
 
-	function niceStep(value: number) {
-		if (value <= 0) return 1;
-		const power = Math.pow(10, Math.floor(Math.log10(value)));
-		const scaled = value / power;
-		if (scaled >= 5) return 5 * power;
-		if (scaled >= 2) return 2 * power;
-		return power;
-	}
-
-	function formatValue(value: number) {
-		const abs = Math.abs(value);
-		const maximumFractionDigits = abs >= 100 ? 0 : abs >= 10 ? 1 : 2;
-		return new Intl.NumberFormat('de-AT', {
-			maximumFractionDigits,
-			minimumFractionDigits: 0
-		}).format(value);
-	}
-
 	function stopScrollChaining(event: WheelEvent | TouchEvent) {
 		event.stopPropagation();
 	}
@@ -77,7 +62,7 @@
 		const rawMin = Math.min(0, ...values);
 		const rawMax = Math.max(0, ...values);
 		const span = rawMax - rawMin || 1;
-		const step = niceStep(span / 4);
+		const step = tickStep(span / 4, valueType);
 		const min = Math.floor(rawMin / step) * step;
 		const max = Math.ceil(rawMax / step) * step || step;
 		return { min, max, span: max - min || 1, step };
@@ -112,7 +97,9 @@
 
 	let zeroPosition = $derived(`${xPercent(0)}%`);
 	let xDomain = $derived<[number, number]>([extent.min, extent.max]);
-	let valueLabelWidth = $derived(selectedCategory === 'delegate' ? '4.5rem' : '4rem');
+	let valueLabelWidth = $derived(
+		valueType === 'duration' ? '6rem' : selectedCategory === 'delegate' ? '4.5rem' : '4rem'
+	);
 	let rowViewportHeight = $derived(
 		`${visibleRowCount * rowHeight + (visibleRowCount - 1) * rowGap}px`
 	);
@@ -188,7 +175,7 @@
 							<span
 								class="text-lg leading-none font-bold text-gray-900 tabular-nums dark:text-gray-50"
 							>
-								{formatValue(detailItem.value)}
+								{formatValue(detailItem.value, valueType)}
 							</span>
 						</div>
 					</div>
@@ -256,9 +243,8 @@
 									class:opacity-70={hoveredIndex !== null && hoveredIndex !== index}
 									class:brightness-110={hoveredIndex === index}
 									role="img"
-									aria-label="Rang {index + 1}, {item.category}: {metricLabel} {formatValue(
-										item.value
-									)}"
+									aria-label="{t('statistics.rank')} {index +
+										1}, {item.category}: {metricLabel} {formatValue(item.value, valueType)}"
 								>
 									<BarChart
 										data={[item]}
@@ -293,9 +279,9 @@
 									class:hidden={Math.abs(item.value) < extent.span * 0.02}
 									style:left={valueLabelPosition(item.value).left}
 									style:text-align={valueLabelPosition(item.value).textAlign}
-									title={formatValue(item.value)}
+									title={formatValue(item.value, valueType)}
 								>
-									{formatValue(item.value)}
+									{formatValue(item.value, valueType)}
 								</span>
 							</div>
 						</div>
@@ -325,13 +311,18 @@
 						style="left: {zeroPosition};"
 					></div>
 					<div class="absolute top-1 right-0 left-0 h-px bg-gray-300 dark:bg-surface-600"></div>
-					{#each ticks as tick}
+					{#each ticks as tick, index}
 						<div class="absolute top-0 -translate-x-1/2" style="left: {xPercent(tick)}%;">
 							<div class="mx-auto h-2 w-px bg-gray-400 dark:bg-surface-500"></div>
 							<div
-								class="mt-1 text-center text-[11px] font-semibold whitespace-nowrap text-gray-600 tabular-nums dark:text-gray-300"
+								class="mt-1 text-center text-[11px] font-semibold whitespace-nowrap text-gray-600 tabular-nums dark:text-gray-300 {valueType ===
+									'duration' &&
+								index > 0 &&
+								index < ticks.length - 1
+									? 'max-sm:hidden'
+									: ''}"
 							>
-								{formatValue(tick)}
+								{formatTick(tick, valueType)}
 							</div>
 						</div>
 					{/each}

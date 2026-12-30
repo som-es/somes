@@ -21,14 +21,7 @@
 		delegates?: Delegate[];
 	}
 
-	let {
-		title = t('speeches.title'),
-		speeches,
-		delegateId,
-		maxPage = 1,
-		speechHeader,
-		delegates = []
-	}: Props = $props();
+	let { title, speeches, delegateId, maxPage = 1, speechHeader, delegates = [] }: Props = $props();
 
 	let page = $state(1);
 	let fetchedSpeeches: FullSpeech[] | null = $state(null);
@@ -89,7 +82,7 @@
 					aiGenText={t('speeches.aiHint')}
 				/>
 			{/if}
-			{title}
+			{title ?? t('speeches.title')}
 		</h2>
 		<Dialog.Close>
 			<ModalCloseButton />

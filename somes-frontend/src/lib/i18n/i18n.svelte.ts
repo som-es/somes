@@ -95,6 +95,11 @@ export function t<K extends keyof Messages>(
 	});
 }
 
+/** Keep `<html lang>` in line with the shown language. Call from an `$effect`. */
+export function syncLang() {
+	document.documentElement.lang = localeStore.value;
+}
+
 /** Return the current locale (reactive). */
 export function getLocale(): Locale {
 	return localeStore.value;

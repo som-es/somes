@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n/i18n.svelte';
 	import { aiViewEnabledStore } from '$lib/stores/stores';
 
 	function toggleAiView() {
@@ -10,9 +11,9 @@
 	data-button-root="true"
 	role="switch"
 	tabindex="0"
-	aria-label="AI View Toggle"
+	aria-label={t('ui.aiViews.enable')}
 	aria-checked={aiViewEnabledStore.value}
-	title={aiViewEnabledStore.value ? 'KI-Ansichten deaktivieren' : 'KI-Ansichten aktivieren'}
+	title={aiViewEnabledStore.value ? t('ui.aiViews.disable') : t('ui.aiViews.enable')}
 	onclick={toggleAiView}
 	class="rounded-input focus-visible:ring-foreground focus-visible:ring-offset-background relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl px-2 transition-colors hover:bg-primary-600 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden"
 >

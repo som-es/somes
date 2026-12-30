@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { localeStore, setLocale, type Locale } from '$lib/i18n/i18n.svelte';
+	import { localeStore, setLocale, t, type Locale } from '$lib/i18n/i18n.svelte';
 
 	let { dark = false, class: className = '' }: { dark?: boolean; class?: string } = $props();
 
@@ -29,9 +29,9 @@
 	class="flex items-center gap-1 rounded-xl p-1 text-xs font-bold {dark
 		? 'bg-black/30'
 		: 'bg-surface-900/10 dark:bg-surface-900/50'} {className}"
-	title="Language / Sprache"
+	title={t('ui.language')}
 	role="group"
-	aria-label="Language switcher"
+	aria-label={t('ui.language')}
 >
 	{#each locales as l}
 		<button

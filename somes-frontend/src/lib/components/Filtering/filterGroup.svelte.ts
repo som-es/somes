@@ -3,7 +3,7 @@ import type { GenericFilterGroup } from './types';
 export function createFilterGroup<T extends string | boolean>(config: {
 	title: () => string;
 	hidden: () => boolean;
-	options: () => { title: string; value: T | undefined }[];
+	options: () => { title: string; value: T | undefined; disabledText?: string }[];
 	initialValue?: T;
 	disabled?: () => boolean | undefined;
 	disabledText?: () => string | undefined;

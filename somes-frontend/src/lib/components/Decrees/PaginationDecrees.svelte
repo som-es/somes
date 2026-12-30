@@ -9,14 +9,15 @@
 	import type { DecreeFilter, DecreesWithMaxPage } from '../Delegates/Decrees/types';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { cachedAllLegisPeriods } from '$lib/caching/legis_periods';
-	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import SearchBar from '../Filtering/SearchBar.svelte';
 	import SortPopover from '../Filtering/SortPopover.svelte';
 	import MultiValuesFilter from '../Filtering/MultiValuesFilter.svelte';
 	import GenericFilters from '../Filtering/GenericFilters.svelte';
 	import type { GenericFilterGroup } from '../Filtering/types';
-	import { convertDecreeFilterToUrl } from './urlConversion';
+	import { convertDecreeFilterToUrl, decreeFilterFromParams } from './urlConversion';
+	import { createListNavigation } from '$lib/listNavigation';
+	import { sortOrderFromParams, type SortOrder } from '$lib/listParams';
 	import DateRangeSnippet from '../Filtering/GenericFilterSnippets/DataRangeSnippet.svelte';
 	import TopicFilter from '../Filtering/TopicFilter.svelte';
 	import { localeStore } from '$lib/i18n/i18n.svelte';
@@ -32,15 +33,21 @@
 
 	let currentPage: number | undefined = $state(undefined);
 
-	let legisPeriodFilter = $state({
-		title: t('filter.legislaturePeriod'),
-		activeValue: 'all',
-		hidden: false,
-		options: [{ title: t('filterOption.all'), value: 'all' }]
-	});
+	let periodOptions: string[] = $state([]);
+	let legisPeriodFilter = $state(
+		createFilterGroup<string>({
+			title: () => t('filter.legislaturePeriod'),
+			hidden: () => false,
+			initialValue: 'all',
+			options: () => [
+				{ title: t('filterOption.all'), value: 'all' },
+				...periodOptions.map((gp) => ({ title: gp, value: gp }))
+			]
+		})
+	);
 
 	let searchValue = $state(page.url.searchParams.get('search') ?? '');
-	let sortOrder: 'relevance' | 'Desc' | 'Asc' = $state('relevance');
+	let sortOrder: SortOrder = $state(sortOrderFromParams(page.url.searchParams));
 
 	let updatedAt = $derived.by(() => {
 		const locale = localeStore.value === 'de' ? 'de-AT' : 'en-AT';
@@ -87,32 +94,38 @@
 	});
 
 	onMount(() => {
-		const maybeStoredFilter = currentDecreeFilterStore.value;
-		if (maybeStoredFilter !== null) {
-			if (maybeStoredFilter.legis_period)
-				legisPeriodFilter.activeValue = maybeStoredFilter.legis_period;
-			if (maybeStoredFilter.topics !== null) {
-				selectedTopics = new SvelteSet(maybeStoredFilter.topics);
+		const fromUrl = page.url.search !== '';
+		const initialFilter = fromUrl
+			? decreeFilterFromParams(page.url.searchParams)
+			: currentDecreeFilterStore.value;
+		if (initialFilter !== null) {
+			if (initialFilter.legis_period) {
+				previousPeriod = initialFilter.legis_period;
+				legisPeriodFilter.activeValue = previousPeriod;
 			}
-			if (maybeStoredFilter.departments !== null) {
-				selectedDepartments = new SvelteSet(maybeStoredFilter.departments);
+			if (initialFilter.topics !== null) {
+				selectedTopics = new SvelteSet(initialFilter.topics);
 			}
-			if (maybeStoredFilter.date_from)
-				genericFilters[0].data!.dateFrom = maybeStoredFilter.date_from;
-			if (maybeStoredFilter.date_to) genericFilters[0].data!.dateTo = maybeStoredFilter.date_to;
-			if (maybeStoredFilter.date_to) genericFilters[0].data!.dateTo = maybeStoredFilter.date_to;
-			if (maybeStoredFilter.page) {
-				if (maybeStoredFilter.page > (decrees?.max_page ?? 1)) {
+			if (initialFilter.departments !== null) {
+				selectedDepartments = new SvelteSet(initialFilter.departments);
+			}
+			if (initialFilter.date_from) genericFilters[0].data!.dateFrom = initialFilter.date_from;
+			if (initialFilter.date_to) genericFilters[0].data!.dateTo = initialFilter.date_to;
+			if (!fromUrl && initialFilter.page) {
+				if (initialFilter.page > (decrees?.max_page ?? 1)) {
 					currentPage = 1;
 				} else {
-					currentPage = maybeStoredFilter.page;
+					currentPage = initialFilter.page;
 				}
 			}
 		}
 	});
 
+	let previousPeriod: string | undefined = 'all';
 	$effect(() => {
-		void legisPeriodFilter.activeValue;
+		const period = legisPeriodFilter.activeValue;
+		if (period === previousPeriod) return;
+		previousPeriod = period;
 		untrack(() => {
 			selectedDepartments = new SvelteSet();
 		});
@@ -121,7 +134,8 @@
 	const convertAndStoreFilter = () => {
 		let filter: DecreeFilter = {
 			gov_officials: null,
-			legis_period: legisPeriodFilter.activeValue == 'all' ? null : legisPeriodFilter.activeValue,
+			legis_period:
+				legisPeriodFilter.activeValue == 'all' ? null : (legisPeriodFilter.activeValue ?? null),
 			topics: selectedTopics.size > 0 ? [...selectedTopics] : null,
 			departments: selectedDepartments.size > 0 ? [...selectedDepartments] : null,
 			date_from: genericFilters[0].data?.dateFrom || null,
@@ -132,21 +146,18 @@
 		return filter;
 	};
 
-	const loadDecrees = async () => {
-		if (decrees !== null) {
-			decrees.decrees = [];
-		}
-		const filter = convertAndStoreFilter();
-		const nextUrl = convertDecreeFilterToUrl(filter, searchValue, new URL(page.url), sortOrder);
+	const navigate = createListNavigation();
 
-		goto(nextUrl, {
-			keepFocus: true,
-			replaceState: true,
-			noScroll: true
+	const loadDecrees = () => {
+		const nextUrl = convertDecreeFilterToUrl(
+			convertAndStoreFilter(),
+			searchValue,
+			new URL(page.url),
+			sortOrder
+		);
+		navigate(nextUrl, () => {
+			if (decrees !== null) decrees.decrees = [];
 		});
-		// filter = null;
-
-		// decrees = errorToNull(await decrees_by_search(page, filter, searchValue));
 	};
 
 	const update = () => {
@@ -162,7 +173,7 @@
 		void genericFilters[0].data?.dateFrom;
 		void genericFilters[0].data?.dateTo;
 
-		if ((currentPage ?? 1) > (decrees?.max_page ?? 1)) {
+		if (decrees && (currentPage ?? 1) > decrees.max_page) {
 			currentPage = 1;
 		}
 		untrack(update);
@@ -186,10 +197,7 @@
 		// Generic filter - Legislative period
 		const fetchedPeriods = await cachedAllLegisPeriods();
 		if (fetchedPeriods) {
-			legisPeriodFilter.options = [
-				{ title: t('filterOption.all'), value: 'all' },
-				...fetchedPeriods.map((p) => ({ title: p.gp, value: p.gp }))
-			];
+			periodOptions = fetchedPeriods.map((p) => p.gp);
 		}
 
 		const eurovocTopics = errorToNull(await get_eurovoc_topics());

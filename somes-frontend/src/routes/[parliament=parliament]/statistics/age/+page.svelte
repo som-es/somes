@@ -7,11 +7,12 @@
 	import { mapAgeDelegate, mapAgeCategory } from '$lib/api/statistics-adapter';
 	import Container from '$lib/components/Layout/Container.svelte';
 
-	export let headingTag: 'h1' | 'h2' = 'h1';
+	let {
+		headingTag = 'h1',
+		selectedCategory = $bindable('delegate')
+	}: { headingTag?: 'h1' | 'h2'; selectedCategory?: string } = $props();
 
-	export let selectedCategory: string = 'delegate';
-
-	const chartDescriptions = {
+	const chartDescriptions = $derived({
 		delegate: t('statistics.age.desc.delegate'),
 		party: t('statistics.age.desc.party'),
 		gender: t('statistics.age.desc.gender'),
@@ -19,7 +20,7 @@
 		legis: t('statistics.age.desc.legis'),
 		line: t('statistics.age.desc.line'),
 		donut: t('statistics.age.desc.donut')
-	};
+	});
 
 	const delegateSimpleAge = async (
 		gp: string | null,
@@ -122,7 +123,7 @@
 	};
 
 	// Get the appropriate function based on selected category
-	$: currentFunction = (() => {
+	const currentFunction = $derived.by(() => {
 		switch (selectedCategory) {
 			case 'delegate':
 				return delegateSimpleAge;
@@ -137,7 +138,7 @@
 			default:
 				return delegateSimpleAge;
 		}
-	})();
+	});
 </script>
 
 <svelte:head>

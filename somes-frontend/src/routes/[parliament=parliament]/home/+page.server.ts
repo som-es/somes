@@ -144,14 +144,8 @@ function refresh(parliament: Parliament): Promise<HomeData> {
 	return refreshing[parliament];
 }
 
-export const load: PageServerLoad = async ({ setHeaders, params }) => {
+export const load: PageServerLoad = async ({ params }) => {
 	const parliament = params.parliament as Parliament;
-	if (process.env.NODE_ENV === 'production') {
-		setHeaders({
-			'cache-control': 'max-age=1020'
-		});
-	}
-
 	const cached = internalCache[parliament];
 	if (!cached) return refresh(parliament);
 

@@ -3,9 +3,12 @@
 	import type { StanceTopicInfluences } from '$lib/types';
 	import { t } from '$lib/i18n/i18n.svelte';
 
-	export let stanceTopicInfluences: StanceTopicInfluences;
-	let clazz = '';
-	export { clazz as class };
+	interface Props {
+		stanceTopicInfluences: StanceTopicInfluences;
+		class?: string;
+	}
+
+	let { stanceTopicInfluences, class: clazz = '' }: Props = $props();
 </script>
 
 <div class={clazz}>

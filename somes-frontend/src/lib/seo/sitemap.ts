@@ -1,5 +1,6 @@
 import { PARLIAMENTS, type Parliament } from '$lib/api/parliament';
 import type { SitemapKind, SitemapRoute } from '$lib/api/sitemap';
+import { STATISTICS, hasStatistic, statisticPath } from '$lib/statisticsSupport';
 
 export const SITE_URL = 'https://somes.at';
 
@@ -28,13 +29,6 @@ const PARLIAMENT_PATHS = [
 	'/delegates',
 	'/questions',
 	'/statistics',
-	'/statistics/absences',
-	'/statistics/activity',
-	'/statistics/age',
-	'/statistics/call_to_orders',
-	'/statistics/orientation',
-	'/statistics/speech_time',
-	'/statistics/total_speeches',
 	'/history/decrees',
 	'/history/proposals',
 	'/history/unfinished_votes',
@@ -77,7 +71,12 @@ export function route_path(
 export function static_sitemap_urls(): SitemapUrl[] {
 	const paths = [
 		...STATIC_PATHS,
-		...PARLIAMENTS.flatMap((parliament) => PARLIAMENT_PATHS.map((path) => `/${parliament}${path}`))
+		...PARLIAMENTS.flatMap((parliament) =>
+			[
+				...PARLIAMENT_PATHS,
+				...STATISTICS.filter((statistic) => hasStatistic(parliament, statistic)).map(statisticPath)
+			].map((path) => `/${parliament}${path}`)
+		)
 	];
 
 	return paths.map((path) => ({ loc: absolute(path) }));

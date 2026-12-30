@@ -40,10 +40,10 @@ export function delegateImageUrl(delegate: Delegate, parliament: Parliament): st
 }
 
 export function delegatePartyLabel(
-	delegate: Delegate,
+	delegate: { party?: string | null },
 	translate: (key: keyof Messages) => string
 ): string {
-	return delegate.party == null || delegate.party == 'OK'
-		? translate('delegate.withoutParty')
-		: delegate.party;
+	const party = delegate.party?.trim();
+	if (!party || party === 'OK') return translate('delegate.withoutParty');
+	return party === 'Regierungsmitglied' ? translate('statistics.governmentMember') : party;
 }

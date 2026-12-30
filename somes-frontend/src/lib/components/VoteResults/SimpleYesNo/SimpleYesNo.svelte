@@ -5,9 +5,9 @@
 	import BadgeList from './BadgeList.svelte';
 	import { t } from '$lib/i18n/i18n.svelte';
 
-	export let votes: Vote[];
+	let { votes: unsortedVotes }: { votes: Vote[] } = $props();
 
-	votes.sort((a, b) => totalVotes(b) - totalVotes(a));
+	let votes = $derived([...unsortedVotes].sort((a, b) => totalVotes(b) - totalVotes(a)));
 </script>
 
 <div>

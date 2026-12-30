@@ -7,11 +7,12 @@
 	import { mapCallToOrdersDelegate, mapCallToOrdersCategory } from '$lib/api/statistics-adapter';
 	import Container from '$lib/components/Layout/Container.svelte';
 
-	export let headingTag: 'h1' | 'h2' = 'h1';
+	let {
+		headingTag = 'h1',
+		selectedCategory = $bindable('delegate')
+	}: { headingTag?: 'h1' | 'h2'; selectedCategory?: string } = $props();
 
-	export let selectedCategory: string = 'delegate';
-
-	const chartDescriptions = {
+	const chartDescriptions = $derived({
 		'delegate.normalized': t('statistics.callToOrders.desc.delegateNormalized'),
 		'delegate.absolute': t('statistics.callToOrders.desc.delegateAbsolute'),
 		'party.normalized': t('statistics.callToOrders.desc.partyNormalized'),
@@ -26,7 +27,7 @@
 		'line.absolute': t('statistics.callToOrders.desc.lineAbsolute'),
 		'donut.normalized': t('statistics.callToOrders.desc.donutNormalized'),
 		'donut.absolute': t('statistics.callToOrders.desc.donutAbsolute')
-	};
+	});
 
 	const delegateSimpleCallsToOrder = async (
 		gp: string | null,
@@ -134,7 +135,7 @@
 	};
 
 	// Get the appropriate function based on selected category
-	$: currentFunction = (() => {
+	const currentFunction = $derived.by(() => {
 		switch (selectedCategory) {
 			case 'delegate':
 				return delegateSimpleCallsToOrder;
@@ -149,7 +150,7 @@
 			default:
 				return delegateSimpleCallsToOrder;
 		}
-	})();
+	});
 </script>
 
 <svelte:head>

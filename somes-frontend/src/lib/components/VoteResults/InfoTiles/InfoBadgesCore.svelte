@@ -4,11 +4,22 @@
 	import VoteTypeBadge from '../VoteTypeBadge.svelte';
 	import { t } from '$lib/i18n/i18n.svelte';
 	import { getParliament } from '$lib/api/parliament';
-	export let voteResult: VoteResult;
-	export let showRequiredMajority: boolean = true;
-	export let showGp: boolean = true;
-	export let showDate: boolean = true;
-	export let showVoteType: boolean = true;
+
+	interface Props {
+		voteResult: VoteResult;
+		showRequiredMajority?: boolean;
+		showGp?: boolean;
+		showDate?: boolean;
+		showVoteType?: boolean;
+	}
+
+	let {
+		voteResult,
+		showRequiredMajority = true,
+		showGp = true,
+		showDate = true,
+		showVoteType = true
+	}: Props = $props();
 </script>
 
 {#if showRequiredMajority && getParliament() !== 'eu'}

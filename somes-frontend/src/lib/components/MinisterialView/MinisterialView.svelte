@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Documents from '$lib/components/Documents/Documents.svelte';
+	import { is_pdf } from '$lib/components/Documents/pdf';
 	import Emphasis from '$lib/components/VoteResults/Emphasis/Emphasis.svelte';
 	import type { Snippet } from 'svelte';
 	import AiSummaryHintPopup from '../AiHint/AiSummaryHintPopup.svelte';
@@ -69,7 +70,14 @@
 						</div>
 
 						<span class="text-sm opacity-90">
-							{ministerialData.type == 'decree' ? 'Verordnung' : 'Ministerialentwurf'} vom {date}
+							{t(
+								ministerialData.type == 'decree'
+									? 'ministerialView.decreeOf'
+									: 'ministerialView.draftOf',
+								{
+									date
+								}
+							)}
 						</span>
 					</div>
 				</div>
@@ -137,7 +145,7 @@
 		{#if snippets['voteable']}
 			{@render snippets['voteable']()}
 		{/if}
-		{#if ministerialData.documents.length > 0}
+		{#if ministerialData.documents.some(is_pdf)}
 			<div class="flex min-w-full flex-wrap gap-2">
 				<div class="min-w-full rounded-xl bg-primary-300 p-3 dark:bg-primary-500">
 					<Documents documents={ministerialData.documents} />

@@ -16,12 +16,12 @@
 	const { delegate, currentNotifyInfoDays }: Props = $props();
 
 	let notifyInfoDays = $derived(currentNotifyInfoDays.toString());
-	const notifyInfoDaysOptions = [
+	const notifyInfoDaysOptions = $derived([
 		{ value: '7', label: t('userCard.everyWeek') },
 		{ value: '14', label: t('userCard.every2Weeks') },
 		{ value: '30', label: t('userCard.everyMonth') },
 		{ value: '60', label: t('userCard.every2Months') }
-	];
+	]);
 </script>
 
 <DelegateCard {delegate} showMoreDetailsBtn onlyTop={true}>
@@ -46,7 +46,7 @@
 				"
 			>
 				<span>
-					<h4>Infoabstand</h4>
+					<h4>{t('userCard.interval')}</h4>
 				</span>
 				{@html upDownArrowIcon}
 			</Select.Trigger>

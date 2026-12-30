@@ -10,12 +10,7 @@
 		rightSlot?: Snippet;
 	}
 
-	let {
-		searchValue = $bindable(),
-		placeholder = t('search.placeholder'),
-		rightSlot,
-		...rest
-	}: Props = $props();
+	let { searchValue = $bindable(), placeholder, rightSlot, ...rest }: Props = $props();
 </script>
 
 <div class="flex h-10 flex-grow touch-manipulation rounded-xl border-[2px] border-gray-400">
@@ -25,7 +20,7 @@
 	<input
 		type="search"
 		class="block w-full bg-transparent py-2 placeholder:text-gray-600 focus:outline-none dark:placeholder:text-gray-300"
-		{placeholder}
+		placeholder={placeholder ?? t('search.placeholder')}
 		bind:value={searchValue}
 		{...rest}
 	/>

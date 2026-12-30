@@ -10,7 +10,6 @@
 
 	import { cachedAllLegisPeriods } from '$lib/caching/legis_periods';
 	import VoteResultExpandableBar from './VoteResultExpandableBar.svelte';
-	import { goto } from '$app/navigation';
 	import Pagination from '$lib/components/Pagination.svelte';
 	import { currentVoteResultFilterStores } from '$lib/stores/stores';
 	import ExpandablePlaceholder from './Placeholders/ExpandablePlaceholder.svelte';
@@ -18,12 +17,14 @@
 	import upDownArrowIcon from '$lib/assets/misc_icons/up-down-arrow.svg?raw';
 	import checkmark_small from '$lib/assets/misc_icons/checkmark_small.svg?raw';
 	import { SvelteSet } from 'svelte/reactivity';
-	import { page } from '$app/state';
+	import { navigating, page } from '$app/state';
 	import FilterDropdown from '$lib/components/Filtering/FilterDropdown.svelte';
 	import { type GenericFilterGroup } from '$lib/components/Filtering/types';
 	import GenericFilters from '$lib/components/Filtering/GenericFilters.svelte';
 	import SearchBar from '$lib/components/Filtering/SearchBar.svelte';
-	import { convertVoteResultFilterToUrl } from './urlConversion';
+	import { convertVoteResultFilterToUrl, voteResultFilterFromParams } from './urlConversion';
+	import { createListNavigation } from '$lib/listNavigation';
+	import { sortOrderFromParams, type SortOrder } from '$lib/listParams';
 	import { errorToNull, get_eurovoc_topics } from '$lib/api/api';
 	import { t } from '$lib/i18n/i18n.svelte';
 	import { localeStore } from '$lib/i18n/i18n.svelte';
@@ -114,8 +115,11 @@
 			}
 		}
 	});
+	let previousPeriod: string | undefined = 'all';
 	$effect(() => {
-		void legisPeriodFilter.activeValue;
+		const period = legisPeriodFilter.activeValue;
+		if (period === previousPeriod) return;
+		previousPeriod = period;
 		untrack(() => {
 			for (const party of uniqueParties) {
 				partyFilterState[party.name] = 'egal';
@@ -135,17 +139,19 @@
 
 	let currentPage: number | undefined = $state(undefined);
 
-	let issuerAssociation: GenericFilterGroup<boolean> = $state({
-		title: t('filter.camp'),
-		activeValue: undefined,
-		hidden: isEu,
-		disabledText: t('filter.camp.disabledText'),
-		options: [
-			{ title: t('filterOption.any'), value: undefined },
-			{ title: t('filter.gov'), value: true },
-			{ title: t('filter.opp'), value: false }
-		]
-	});
+	let issuerAssociation: GenericFilterGroup<boolean> = $state(
+		createFilterGroup<boolean>({
+			title: () => t('filter.camp'),
+			hidden: () => isEu,
+			disabled: () => !selectedGp,
+			disabledText: () => t('filter.camp.disabledText'),
+			options: () => [
+				{ title: t('filterOption.any'), value: undefined },
+				{ title: t('filter.gov'), value: true },
+				{ title: t('filter.opp'), value: false }
+			]
+		})
+	);
 
 	// ISSUER PARTIES FILTER
 	let selectedIssuerParties: string[] = $state([]);
@@ -176,16 +182,7 @@
 	}
 
 	$effect(() => {
-		if (!selectedGp) {
-			issuerAssociation.disabled = true;
-			return;
-		} else {
-			issuerAssociation.disabled = false;
-		}
-
-		if (selectedIssuerParties.length == 0) {
-			return;
-		}
+		if (!selectedGp || selectedIssuerParties.length == 0) return;
 
 		const partyStates = coalitionPartiesPerGp[selectedGp];
 		const coalitionParties = partyStates.coalition_parties.map((party) => party.name);
@@ -286,12 +283,18 @@
 		})
 	]);
 
-	let legisPeriodFilter = $state({
-		title: t('filter.legislaturePeriod'),
-		activeValue: 'all',
-		hidden: false,
-		options: [{ title: t('filterOption.all'), value: 'all' }]
-	});
+	let periodOptions: string[] = $state([]);
+	let legisPeriodFilter = $state(
+		createFilterGroup<string>({
+			title: () => t('filter.legislaturePeriod'),
+			hidden: () => false,
+			initialValue: 'all',
+			options: () => [
+				{ title: t('filterOption.all'), value: 'all' },
+				...periodOptions.map((gp) => ({ title: gp, value: gp }))
+			]
+		})
+	);
 
 	// Variables to count active filters
 	let activePartyFiltersCount = $derived(
@@ -315,58 +318,61 @@
 	});
 
 	// keep filters up to date
-	let currentlyUpdating = $state(false);
+	let currentlyUpdating = $derived(navigating.to !== null);
 
-	const maybeStoredFilter = $derived(currentVoteResultFilterStore.value);
 	onMount(() => {
-		if (maybeStoredFilter !== null) {
-			if (maybeStoredFilter.simple_majority !== null && !genericFilters[0].hidden)
-				genericFilters[0].activeValue = maybeStoredFilter.simple_majority;
-			if (maybeStoredFilter.gps !== null) {
-				if (maybeStoredFilter.gps.length > 0) {
-					legisPeriodFilter.activeValue = maybeStoredFilter.gps[0];
+		const fromUrl = page.url.search !== '';
+		const initialFilter = fromUrl
+			? voteResultFilterFromParams(page.url.searchParams, isFinished)
+			: currentVoteResultFilterStore.value;
+		if (initialFilter !== null) {
+			if (initialFilter.simple_majority !== null && !genericFilters[0].hidden)
+				genericFilters[0].activeValue = initialFilter.simple_majority;
+			if (initialFilter.gps !== null) {
+				if (initialFilter.gps.length > 0) {
+					previousPeriod = initialFilter.gps[0];
+					legisPeriodFilter.activeValue = previousPeriod;
 				} else {
 					legisPeriodFilter.activeValue = 'all';
 				}
 			}
-			if (maybeStoredFilter.accepted !== null && !genericFilters[1].hidden)
-				genericFilters[1].activeValue = maybeStoredFilter.accepted;
-			if (maybeStoredFilter.is_named_vote !== null && !genericFilters[2].hidden)
-				genericFilters[2].activeValue = maybeStoredFilter.is_named_vote;
+			if (initialFilter.accepted !== null && !genericFilters[1].hidden)
+				genericFilters[1].activeValue = initialFilter.accepted;
+			if (initialFilter.is_named_vote !== null && !genericFilters[2].hidden)
+				genericFilters[2].activeValue = initialFilter.is_named_vote;
 			if (
-				maybeStoredFilter.vote_type !== null &&
-				maybeStoredFilter.vote_type.length > 0 &&
-				genericFilters[3].options.some((o) => o.value === maybeStoredFilter.vote_type[0])
+				initialFilter.vote_type !== null &&
+				initialFilter.vote_type.length > 0 &&
+				genericFilters[3].options.some((o) => o.value === initialFilter.vote_type[0])
 			)
-				genericFilters[3].activeValue = maybeStoredFilter.vote_type[0];
-			if (maybeStoredFilter.topics !== null) {
-				selectedTopics = new SvelteSet(maybeStoredFilter.topics);
+				genericFilters[3].activeValue = initialFilter.vote_type[0];
+			if (initialFilter.topics !== null) {
+				selectedTopics = new SvelteSet(initialFilter.topics);
 			}
-			if (maybeStoredFilter.party_votes !== null) {
-				maybeStoredFilter.party_votes.forEach((party) => {
+			if (initialFilter.party_votes !== null) {
+				initialFilter.party_votes.forEach((party) => {
 					partyFilterState[party.party] = party.infavor ? 'pro' : 'contra';
 				});
 			}
-			if (maybeStoredFilter.is_urgent !== null && !genericFilters[4].hidden) {
-				genericFilters[4].activeValue = maybeStoredFilter.is_urgent;
+			if (initialFilter.is_urgent !== null && !genericFilters[4].hidden) {
+				genericFilters[4].activeValue = initialFilter.is_urgent;
 			}
-			if (maybeStoredFilter.date_from)
-				genericFilters[5].data!.dateFrom = maybeStoredFilter.date_from;
-			if (maybeStoredFilter.date_to) genericFilters[5].data!.dateTo = maybeStoredFilter.date_to;
-			if (maybeStoredFilter.issuer_parties !== null && !genericFilters[6].hidden) {
-				selectedIssuerParties = [...maybeStoredFilter.issuer_parties];
+			if (initialFilter.date_from) genericFilters[5].data!.dateFrom = initialFilter.date_from;
+			if (initialFilter.date_to) genericFilters[5].data!.dateTo = initialFilter.date_to;
+			if (initialFilter.issuer_parties !== null && !genericFilters[6].hidden) {
+				selectedIssuerParties = [...initialFilter.issuer_parties];
 			}
-			if (maybeStoredFilter.issuer_association !== null && !issuerAssociation.hidden) {
-				issuerAssociation.activeValue = maybeStoredFilter.issuer_association;
+			if (initialFilter.issuer_association !== null && !issuerAssociation.hidden) {
+				issuerAssociation.activeValue = initialFilter.issuer_association;
 			}
-			if (maybeStoredFilter.is_from_governemnt !== null && !genericFilters[7].hidden) {
-				genericFilters[7].activeValue = maybeStoredFilter.is_from_governemnt;
+			if (initialFilter.is_from_governemnt !== null && !genericFilters[7].hidden) {
+				genericFilters[7].activeValue = initialFilter.is_from_governemnt;
 			}
-			if (maybeStoredFilter.page !== null) {
-				if (maybeStoredFilter.page > (voteResults?.max_page ?? 1)) {
+			if (!fromUrl && initialFilter.page !== null) {
+				if (initialFilter.page > (voteResults?.max_page ?? 1)) {
 					currentPage = 1;
 				} else {
-					currentPage = maybeStoredFilter.page;
+					currentPage = initialFilter.page;
 				}
 			}
 		}
@@ -402,32 +408,20 @@
 		return filter;
 	};
 
-	const loadVoteResults = async () => {
-		currentlyUpdating = true;
-		if (voteResults !== null) {
-			voteResults.vote_results = [];
-		}
+	const navigate = createListNavigation();
 
-		// accepted: 'a' (accepted), 'd' (declined), 'p' (pre-declined)
-		// null "egal"
-
-		const filter = convertAndStoreFilter();
-
+	const loadVoteResults = () => {
 		const nextUrl = convertVoteResultFilterToUrl(
-			filter,
+			convertAndStoreFilter(),
 			searchValue,
 			new URL(page.url),
 			isFinished,
 			sortOrder
 		);
 
-		goto(nextUrl, {
-			keepFocus: true,
-			replaceState: true,
-			noScroll: true
+		navigate(nextUrl, () => {
+			if (voteResults !== null) voteResults.vote_results = [];
 		});
-
-		currentlyUpdating = false;
 	};
 
 	let topics: string[] = $state([]);
@@ -439,10 +433,7 @@
 		// Generic filter - Legislative period
 		const fetchedPeriods = await cachedAllLegisPeriods();
 		if (fetchedPeriods) {
-			legisPeriodFilter.options = [
-				{ title: t('filterOption.all'), value: 'all' },
-				...fetchedPeriods.map((p) => ({ title: p.gp, value: p.gp }))
-			];
+			periodOptions = fetchedPeriods.map((p) => p.gp);
 		}
 
 		const eurovocTopics = errorToNull(await get_eurovoc_topics());
@@ -452,7 +443,7 @@
 	});
 
 	const update = () => {
-		if ((currentPage ?? 1) > (voteResults?.max_page ?? 1)) {
+		if (voteResults && (currentPage ?? 1) > voteResults.max_page) {
 			currentPage = 1;
 		}
 		loadVoteResults();
@@ -492,7 +483,7 @@
 	});
 
 	let searchValue = $state(page.url.searchParams.get('search') ?? '');
-	let sortOrder: 'relevance' | 'Desc' | 'Asc' = $state('relevance');
+	let sortOrder: SortOrder = $state(sortOrderFromParams(page.url.searchParams));
 </script>
 
 <!-- HERE IS THE HTML -->
@@ -629,8 +620,9 @@
 									{/each}
 									{#if selectedIssuerParties.length > 1}
 										<span class="truncate"
-											>+{selectedIssuerParties.length - 1}
-											{t('delegates.morePeriods').replace('+{count} weitere', '')}</span
+											>{t('delegates.morePeriods', {
+												count: selectedIssuerParties.length - 1
+											})}</span
 										>
 									{/if}
 									{#if selectedIssuerParties.length === 0}

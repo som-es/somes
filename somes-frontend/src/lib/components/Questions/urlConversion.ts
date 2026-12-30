@@ -1,21 +1,29 @@
 import { page } from '$app/state';
 import { plink } from '$lib/api/parliament';
+import {
+	DEFAULT_SORT,
+	listParam,
+	pageParam,
+	setSearchAndSort,
+	type SortOrder
+} from '$lib/listParams';
 import type { DelegateQuestionFilter } from '$lib/types';
 
 export function convertDelegateQuestionFilterToUrl(
 	filter: DelegateQuestionFilter | null,
 	searchValue: string,
 	currentUrl: URL | undefined,
-	sort: 'Desc' | 'Asc' | 'relevance' = 'relevance',
+	sort: SortOrder = 'relevance',
 	topicIdByName: Map<string, string> = new Map()
 ): URL {
 	const nextUrl = currentUrl ? currentUrl : new URL(plink('/questions'), page.url.origin);
+	const currentParams = new URLSearchParams(nextUrl.search);
 	nextUrl.search = '';
 
 	nextUrl.searchParams.set('page', '1');
 
 	if (!filter) {
-		nextUrl.searchParams.set('sort', 'Desc');
+		nextUrl.searchParams.set('sort', DEFAULT_SORT);
 		return nextUrl;
 	}
 
@@ -32,15 +40,16 @@ export function convertDelegateQuestionFilterToUrl(
 		nextUrl.searchParams.set('date_to', filter.date_to);
 	}
 
-	// enforce with frontend => add user sorting
-	if (searchValue.length === 0 || sort === 'Desc') {
-		nextUrl.searchParams.set('sort', 'Desc');
-	} else if (sort === 'Asc') {
-		nextUrl.searchParams.set('sort', 'Asc');
-	}
-	// else relevance: no sort param, backend uses relevance ranking
-
-	nextUrl.searchParams.set('search', searchValue);
+	setSearchAndSort(nextUrl, searchValue, sort, currentParams);
 
 	return nextUrl;
+}
+
+export function delegateQuestionFilterFromParams(params: URLSearchParams): DelegateQuestionFilter {
+	return {
+		topics: listParam(params, 'filter_topics'),
+		date_from: params.get('date_from'),
+		date_to: params.get('date_to'),
+		page: pageParam(params)
+	};
 }

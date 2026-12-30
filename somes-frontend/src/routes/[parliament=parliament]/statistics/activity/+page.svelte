@@ -7,11 +7,12 @@
 	import { mapActivityDelegate, mapActivityCategory } from '$lib/api/statistics-adapter';
 	import Container from '$lib/components/Layout/Container.svelte';
 
-	export let headingTag: 'h1' | 'h2' = 'h1';
+	let {
+		headingTag = 'h1',
+		selectedCategory = $bindable('delegate')
+	}: { headingTag?: 'h1' | 'h2'; selectedCategory?: string } = $props();
 
-	export let selectedCategory: string = 'delegate';
-
-	const chartDescriptions = {
+	const chartDescriptions = $derived({
 		'delegate.normalized': t('statistics.activity.desc.delegateNormalized'),
 		'delegate.absolute': t('statistics.activity.desc.delegateAbsolute'),
 		'party.normalized': t('statistics.activity.desc.partyNormalized'),
@@ -26,7 +27,7 @@
 		'line.absolute': t('statistics.activity.desc.lineAbsolute'),
 		'donut.normalized': t('statistics.activity.desc.donutNormalized'),
 		'donut.absolute': t('statistics.activity.desc.donutAbsolute')
-	};
+	});
 
 	const delegateSimpleActivity = async (
 		gp: string | null,
@@ -134,7 +135,7 @@
 	};
 
 	// Get the appropriate function based on selected category
-	$: currentFunction = (() => {
+	const currentFunction = $derived.by(() => {
 		switch (selectedCategory) {
 			case 'delegate':
 				return delegateSimpleActivity;
@@ -149,7 +150,7 @@
 			default:
 				return delegateSimpleActivity;
 		}
-	})();
+	});
 </script>
 
 <svelte:head>

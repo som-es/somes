@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { t } from '$lib/i18n/i18n.svelte';
+	import { delegatePartyLabel } from '$lib/delegateCard';
 	import { formatDate, formatDuration } from '$lib/date';
 	import type { PlenarySession, SessionActivityOverview } from '$lib/types';
 	import { defaultGpByParliament, type Parliament } from '$lib/api/parliament';
@@ -154,13 +155,15 @@
 							<div class="flex items-start justify-between gap-3 text-sm">
 								<div class="min-w-0 sm:hidden">
 									<p>{speaker.delegate_name}</p>
-									<p class="text-xs text-gray-600 dark:text-gray-400">{speaker.delegate_party}</p>
+									<p class="text-xs text-gray-600 dark:text-gray-400">
+										{delegatePartyLabel({ party: speaker.delegate_party }, t)}
+									</p>
 								</div>
 								<div class="min-w-0 max-sm:hidden">
 									<p>
 										{speaker.delegate_name}
 										<span class="ml-1 text-xs text-gray-600 dark:text-gray-400"
-											>({speaker.delegate_party})</span
+											>({delegatePartyLabel({ party: speaker.delegate_party }, t)})</span
 										>
 									</p>
 								</div>

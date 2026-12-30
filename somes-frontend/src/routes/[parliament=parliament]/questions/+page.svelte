@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { errorToNull, get_eurovoc_topics } from '$lib/api/api';
@@ -19,7 +18,12 @@
 	import Pagination from '$lib/components/Pagination.svelte';
 	import QuestionCard from '$lib/components/Questions/QuestionCard.svelte';
 	import { latestAnswer } from '$lib/components/Questions/types';
-	import { convertDelegateQuestionFilterToUrl } from '$lib/components/Questions/urlConversion';
+	import {
+		convertDelegateQuestionFilterToUrl,
+		delegateQuestionFilterFromParams
+	} from '$lib/components/Questions/urlConversion';
+	import { createListNavigation } from '$lib/listNavigation';
+	import { sortOrderFromParams, type SortOrder } from '$lib/listParams';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -56,8 +60,8 @@
 	});
 
 	let currentPage: number | undefined = $state(undefined);
-	let searchValue = $state('');
-	let sortOrder: 'relevance' | 'Desc' | 'Asc' = $state('relevance');
+	let searchValue = $state(page.url.searchParams.get('search') ?? '');
+	let sortOrder: SortOrder = $state(sortOrderFromParams(page.url.searchParams));
 	let selectedTopics: SvelteSet<string> = $state(new SvelteSet());
 
 	let eurovocTopics: UniqueTopic[] = $state([]);
@@ -86,16 +90,26 @@
 	});
 
 	onMount(async () => {
-		const storedFilter = currentDelegateQuestionFilterStore.value;
-		if (storedFilter !== null) {
-			if (storedFilter.topics !== null) selectedTopics = new SvelteSet(storedFilter.topics);
-			if (storedFilter.date_from) genericFilters[0].data!.dateFrom = storedFilter.date_from;
-			if (storedFilter.date_to) genericFilters[0].data!.dateTo = storedFilter.date_to;
-			if (storedFilter.page) currentPage = storedFilter.page;
+		const fromUrl = page.url.search !== '';
+		const initialFilter = fromUrl
+			? delegateQuestionFilterFromParams(page.url.searchParams)
+			: currentDelegateQuestionFilterStore.value;
+		if (initialFilter !== null) {
+			if (initialFilter.topics !== null) selectedTopics = new SvelteSet(initialFilter.topics);
+			if (initialFilter.date_from) genericFilters[0].data!.dateFrom = initialFilter.date_from;
+			if (initialFilter.date_to) genericFilters[0].data!.dateTo = initialFilter.date_to;
+			if (!fromUrl && initialFilter.page) currentPage = initialFilter.page;
 		}
 
-		eurovocTopics = errorToNull(await get_eurovoc_topics()) ?? [];
+		const fetchedTopics = errorToNull(await get_eurovoc_topics()) ?? [];
+		const topicNameById = new Map(fetchedTopics.map((topic) => [topic.id, topic.topic]));
+		selectedTopics = new SvelteSet(
+			[...selectedTopics].map((topic) => topicNameById.get(topic) ?? topic)
+		);
+		eurovocTopics = fetchedTopics;
 	});
+
+	const navigate = createListNavigation();
 
 	const update = () => {
 		const filter: DelegateQuestionFilter = {
@@ -114,7 +128,7 @@
 			topicIdByName
 		);
 
-		goto(nextUrl, { keepFocus: true, replaceState: true, noScroll: true });
+		navigate(nextUrl);
 	};
 
 	$effect(() => {

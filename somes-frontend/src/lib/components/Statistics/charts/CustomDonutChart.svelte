@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { t } from '$lib/i18n/i18n.svelte';
 	import { PieChart } from 'layerchart';
+	import { formatValue, type ValueType } from '../helpers';
 
 	type ChartItem = {
 		category: string;
@@ -22,23 +23,16 @@
 	let {
 		data,
 		height = 520,
-		metricLabel
+		metricLabel,
+		valueType = 'number'
 	}: {
 		data: ChartItem[];
 		height?: number;
 		metricLabel: string;
+		valueType?: ValueType;
 	} = $props();
 
 	const visibleSlices = 12;
-
-	function formatValue(value: number) {
-		const abs = Math.abs(value);
-		const maximumFractionDigits = abs >= 100 ? 0 : abs >= 10 ? 1 : 2;
-		return new Intl.NumberFormat('de-AT', {
-			maximumFractionDigits,
-			minimumFractionDigits: 0
-		}).format(value);
-	}
 
 	let donutData = $derived.by((): DonutItem[] => {
 		const positiveItems = data
@@ -102,7 +96,10 @@
 						arc: {
 							stroke: 'var(--donut-stroke)',
 							strokeWidth: 2
-						}
+						},
+						...(valueType === 'duration' && {
+							tooltip: { item: { format: (value: number) => formatValue(value, valueType) } }
+						})
 					}}
 				/>
 			{:else}
@@ -113,9 +110,11 @@
 			<div
 				class="pointer-events-none absolute inset-[26%] flex flex-col items-center justify-center rounded-full border border-gray-200 bg-white text-center shadow-sm dark:border-surface-700 dark:bg-surface-800"
 			>
-				<span class="text-xs font-semibold text-gray-500 uppercase dark:text-gray-400">Summe</span>
+				<span class="text-xs font-semibold text-gray-500 uppercase dark:text-gray-400"
+					>{t('statistics.total')}</span
+				>
 				<span class="mt-1 text-2xl font-bold text-gray-900 tabular-nums dark:text-gray-50">
-					{formatValue(donutTotal)}
+					{formatValue(donutTotal, valueType)}
 				</span>
 				{#if largestDonutItem}
 					<span class="mt-2 max-w-32 truncate text-xs text-gray-600 dark:text-gray-300">
@@ -138,7 +137,7 @@
 				<span class="min-w-0 flex-1 truncate text-sm font-medium">{item.label}</span>
 				<div class="text-right">
 					<div class="text-sm text-gray-600 tabular-nums dark:text-gray-300">
-						{formatValue(item.value)}
+						{formatValue(item.value, valueType)}
 					</div>
 					<div class="text-xs text-gray-500 tabular-nums dark:text-gray-400">
 						{share.toFixed(1)}%

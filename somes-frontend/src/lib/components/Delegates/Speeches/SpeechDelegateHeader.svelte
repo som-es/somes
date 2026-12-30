@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { t } from '$lib/i18n/i18n.svelte';
+	import { delegatePartyLabel } from '$lib/delegateCard';
 	import { url } from '$lib/api/api';
 	import { getParliament, type Parliament } from '$lib/api/parliament';
 	import { getPartyColors, partyToColor } from '$lib/partyColor';
@@ -56,11 +58,7 @@
 				style="background-color: {partyToColor(delegate.party, partyColors)};"
 			></div>
 			<span class="truncate text-xs text-gray-700 dark:text-gray-300">
-				{#if delegate.party == null || delegate.party == 'OK'}
-					Ohne Klub
-				{:else}
-					{delegate.party}
-				{/if}
+				{delegatePartyLabel(delegate, t)}
 			</span>
 		</div>
 	</div>

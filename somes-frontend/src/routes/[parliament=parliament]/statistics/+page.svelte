@@ -9,8 +9,10 @@
 	import SpeechTimeStatistics from './speech_time/+page.svelte';
 	import TotalSpeechesStatistics from './total_speeches/+page.svelte';
 	import { t } from '$lib/i18n/i18n.svelte';
+	import { getParliament } from '$lib/api/parliament';
+	import { hasStatistic, type Statistic } from '$lib/statisticsSupport';
 
-	const sections = [
+	const allSections = $derived([
 		{
 			id: 'speech-time',
 			label: t('statistics.section.speechTime'),
@@ -34,7 +36,10 @@
 			label: t('statistics.section.orientation'),
 			component: OrientationStatistics
 		}
-	];
+	]);
+	const sections = $derived(
+		allSections.filter((section) => hasStatistic(getParliament(), section.id as Statistic))
+	);
 
 	function scrollToSection(index: number) {
 		const section = sections[index];
@@ -57,7 +62,8 @@
 </svelte:head>
 
 <div class="statistics-snap-page">
-	{#each sections as section, index}
+	{#each sections as section, index (section.id)}
+		{@const Section = section.component}
 		<section id={section.id} class="statistics-snap-section">
 			<div class="statistics-section-inner" class:has-page-title={index === 0}>
 				{#if index === 0}
@@ -79,7 +85,7 @@
 						</button>
 					</div>
 				{/if}
-				<svelte:component this={section.component} headingTag="h2" />
+				<Section headingTag="h2" />
 				<div class="statistics-section-nav">
 					{#if index < sections.length - 1}
 						<button

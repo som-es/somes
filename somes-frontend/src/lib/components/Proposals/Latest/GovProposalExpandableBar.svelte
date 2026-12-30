@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n/i18n.svelte';
 	import { type Delegate, type GovProposal, type GovProposalDelegate } from '$lib/types';
 	import { slide } from 'svelte/transition';
 	import { aiViewEnabledStore } from '$lib/stores/stores';
@@ -11,15 +12,21 @@
 	import NewBadge from '$lib/components/UI/NewBadge.svelte';
 	import { getParliament, type Parliament } from '$lib/api/parliament';
 
-	export let govProposal: GovProposalDelegate;
-	export let showDelegate: boolean = false;
-	export let coloring: string =
-		'bg-primary-300 hover:bg-primary-400 dark:bg-primary-500 dark:hover:bg-primary-600 text-black dark:text-white';
-	export let parliament: Parliament = getParliament();
-	// export let dels: Delegate[];
-	let clazz = '';
-	export { clazz as class };
-	let open = false;
+	interface Props {
+		govProposal: GovProposalDelegate;
+		showDelegate?: boolean;
+		coloring?: string;
+		parliament?: Parliament;
+		class?: string;
+	}
+
+	let {
+		govProposal,
+		showDelegate = false,
+		coloring = 'bg-primary-300 hover:bg-primary-400 dark:bg-primary-500 dark:hover:bg-primary-600 text-black dark:text-white',
+		parliament = getParliament()
+	}: Props = $props();
+	let open = $state(false);
 	let duration = 0.35;
 
 	function onShowDetails(govProposal: GovProposal, delegates: Delegate[]) {
@@ -27,11 +34,13 @@
 		gotoHistory(createGovProposalPath(govProposal.ministrial_proposal), true);
 	}
 
-	$: date = dashDateToDotDate(
-		govProposal.gov_proposal.ministrial_proposal.raw_data_created_at.toString().split('T')[0]
+	let date = $derived(
+		dashDateToDotDate(
+			govProposal.gov_proposal.ministrial_proposal.raw_data_created_at.toString().split('T')[0]
+		)
 	);
 
-	$: delegate = govProposal.delegates?.at(0);
+	let delegate = $derived(govProposal.delegates?.at(0));
 
 	function toggleOpen(e: Event) {
 		e.preventDefault();
@@ -110,7 +119,7 @@
 						class="mx-1 max-h-[80px] min-w-[80px] rounded-full"
 						src={parliament == 'at' ? `${url}assets/${delegate.id}.jpg` : delegate.image_url}
 						title={delegate.name}
-						alt="Image of delegate {delegate.name}"
+						alt={t('delegate.imageAlt', { name: delegate.name })}
 					/>
 					<span class="bottom-0 rounded text-[8px]">
 						{#if delegate.image_copyright}

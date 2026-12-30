@@ -33,6 +33,11 @@ describe('static_sitemap_urls', () => {
 		expect(locs).toContain(`${absolute('/eu/statistics/absences')}`);
 	});
 
+	it('does not list EU statistics without data', () => {
+		expect(locs).toContain(absolute('/at/statistics/call_to_orders'));
+		expect(locs).not.toContain(absolute('/eu/statistics/call_to_orders'));
+	});
+
 	it('does not list routes without a page', () => {
 		expect(locs).not.toContain(`${absolute('/at')}`);
 		expect(locs.some((loc) => loc.includes('/user'))).toBe(false);

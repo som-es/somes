@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { t } from '$lib/i18n/i18n.svelte';
+	import { delegatePartyLabel } from '$lib/delegateCard';
 	import type { Delegate } from '$lib/types';
 	import { url } from '$lib/api/api';
 	import { partyColors } from '$lib/partyColor';
@@ -62,7 +63,7 @@
 					) ?? '#ccc'};"
 				></div>
 				<span class="truncate text-xs text-gray-700 dark:text-gray-300"
-					>{delegate.party?.trim() ? delegate.party : t('delegate.withoutParty')}</span
+					>{delegatePartyLabel(delegate, t)}</span
 				>
 			</div>
 		</div>

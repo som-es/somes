@@ -4,8 +4,7 @@
 	import { dashDateToDotDate } from '$lib/date';
 	import { t } from '$lib/i18n/i18n.svelte';
 
-	export let decree: Decree;
-	export let isCenter = false;
+	let { decree, isCenter = false }: { decree: Decree; isCenter?: boolean } = $props();
 </script>
 
 <div class="flex flex-wrap {isCenter ? 'justify-center' : ''} info-item gap-3">

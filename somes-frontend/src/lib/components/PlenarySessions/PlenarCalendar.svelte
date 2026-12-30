@@ -9,7 +9,7 @@
 	let year = $state(date.getFullYear());
 	let month = $state(date.getMonth());
 
-	const months = [
+	const months = $derived([
 		t('months.jan'),
 		t('months.feb'),
 		t('months.mar'),
@@ -22,7 +22,7 @@
 		t('months.oct'),
 		t('months.nov'),
 		t('months.dec')
-	];
+	]);
 
 	// The API returns the sessions of the surrounding months too, so the dates of
 	// the previous month stay usable until the new ones arrive.
@@ -70,5 +70,5 @@
 	leftTitle={months[mod(month - 1, 12)]}
 	rightTitle={months[(month + 1) % 12]}
 	{days}
-	headers={['Mo', 'Di', 'Mi', 'Do', 'Fr']}
+	headers={t('calendar.weekdays').split(' ')}
 />

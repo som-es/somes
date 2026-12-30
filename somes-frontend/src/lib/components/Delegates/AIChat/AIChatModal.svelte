@@ -2,11 +2,14 @@
 	import { onDestroy } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { t } from '$lib/i18n/i18n.svelte';
+	import { delegatePartyLabel } from '$lib/delegateCard';
 	import type { Delegate } from '$lib/types';
 	import { Dialog, Popover } from 'bits-ui';
 	import ModalCloseButton from '$lib/components/UI/ModalCloseButton.svelte';
 
-	let isGenerating = false;
+	let { delegate }: { delegate: Delegate } = $props();
+
+	let isGenerating = $state(false);
 
 	const chatSocket = new WebSocket(import.meta.env.VITE_WEBSOCKET_URL);
 
@@ -14,28 +17,27 @@
 		chatSocket.close();
 	});
 
-	export let delegate: Delegate;
-
-	let messages: any[] = [];
-	messages = [
+	let conversation: { role: string; content: string }[] = $state([]);
+	let messages = $derived([
 		{
 			role: 'assistant',
-			content: t('aiChat.intro', { name: delegate.name, party: delegate.party })
-		}
-	];
+			content: t('aiChat.intro', { name: delegate.name, party: delegatePartyLabel(delegate, t) })
+		},
+		...conversation
+	]);
 	const recvMessage = (event: MessageEvent) => {
 		// console.log(event.data)
 		if (event.data.includes('[END]')) {
 			isGenerating = false;
 		} else {
-			messages[messages.length - 1].content += event.data;
-			messages = messages;
+			const answer = conversation.at(-1);
+			if (answer) answer.content += event.data;
 		}
 	};
 
 	chatSocket.addEventListener('message', recvMessage);
 
-	let newMessage = '';
+	let newMessage = $state('');
 
 	const sendMessage = () => {
 		if (isGenerating) {
@@ -46,11 +48,7 @@
 
 		if (newMessage.length > 0) {
 			const chatHistory = messages.slice();
-			messages = [
-				...messages,
-				{ role: 'user', content: sentMessage },
-				{ role: 'assistant', content: '' }
-			];
+			conversation.push({ role: 'user', content: sentMessage }, { role: 'assistant', content: '' });
 			chatSocket.send(
 				JSON.stringify({
 					question: sentMessage,
@@ -116,11 +114,11 @@
 			type="text"
 			bind:value={newMessage}
 			placeholder={t('aiChat.placeholder')}
-			on:keypress={(e) => e.key === 'Enter' && sendMessage()}
+			onkeypress={(e) => e.key === 'Enter' && sendMessage()}
 			class="focus:ring-primary flex-1 rounded-full border border-gray-300 px-4 py-2 text-base outline-hidden focus:ring-3 dark:border-gray-600"
 		/>
 		<button
-			on:click={sendMessage}
+			onclick={sendMessage}
 			class="focus:ring-primary-dark ml-4 rounded-full bg-primary-500 px-4 py-2 text-white hover:bg-primary-800 focus:ring-3 focus:outline-hidden"
 			>{t('aiChat.send')}</button
 		>

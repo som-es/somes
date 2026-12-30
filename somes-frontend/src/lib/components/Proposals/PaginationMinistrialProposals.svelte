@@ -11,11 +11,12 @@
 	import GenericFilters from '../Filtering/GenericFilters.svelte';
 	import { cachedAllLegisPeriods } from '$lib/caching/legis_periods';
 	import { page } from '$app/state';
-	import { goto } from '$app/navigation';
 	import { errorToNull, get_eurovoc_topics } from '$lib/api/api';
 	import SortPopover from '../Filtering/SortPopover.svelte';
 	import MultiValuesFilter from '../Filtering/MultiValuesFilter.svelte';
-	import { convertGovPropFilterToUrl } from './urlConversion';
+	import { convertGovPropFilterToUrl, govPropFilterFromParams } from './urlConversion';
+	import { createListNavigation } from '$lib/listNavigation';
+	import { sortOrderFromParams, type SortOrder } from '$lib/listParams';
 	import DateRangeSnippet from '../Filtering/GenericFilterSnippets/DataRangeSnippet.svelte';
 	import TopicFilter from '../Filtering/TopicFilter.svelte';
 	import { t } from '$lib/i18n/i18n.svelte';
@@ -50,15 +51,21 @@
 		})
 	]);
 
-	let legisPeriodFilter = $state({
-		title: t('filter.legislaturePeriod'),
-		activeValue: 'all',
-		hidden: false,
-		options: [{ title: t('filterOption.all'), value: 'all' }]
-	});
+	let periodOptions: string[] = $state([]);
+	let legisPeriodFilter = $state(
+		createFilterGroup<string>({
+			title: () => t('filter.legislaturePeriod'),
+			hidden: () => false,
+			initialValue: 'all',
+			options: () => [
+				{ title: t('filterOption.all'), value: 'all' },
+				...periodOptions.map((gp) => ({ title: gp, value: gp }))
+			]
+		})
+	);
 
 	let searchValue = $state(page.url.searchParams.get('search') ?? '');
-	let sortOrder: 'relevance' | 'Desc' | 'Asc' = $state('relevance');
+	let sortOrder: SortOrder = $state(sortOrderFromParams(page.url.searchParams));
 
 	let updatedAt = $derived.by(() => {
 		const locale = localeStore.value === 'de' ? 'de-AT' : 'en-AT';
@@ -94,34 +101,41 @@
 		}
 	});
 
+	let previousPeriod: string | undefined = 'all';
 	$effect(() => {
-		void legisPeriodFilter.activeValue;
+		const period = legisPeriodFilter.activeValue;
+		if (period === previousPeriod) return;
+		previousPeriod = period;
 		untrack(() => {
 			selectedDepartments = new SvelteSet();
 		});
 	});
 
 	onMount(() => {
-		const maybeStoredFilter = currentGovProposalFilterStore.value;
-		if (maybeStoredFilter !== null) {
-			if (maybeStoredFilter.has_vote_result)
-				genericFilters[0].activeValue = maybeStoredFilter.has_vote_result;
-			if (maybeStoredFilter.legis_period)
-				legisPeriodFilter.activeValue = maybeStoredFilter.legis_period;
-			if (maybeStoredFilter.topics !== null) {
-				selectedTopics = new SvelteSet(maybeStoredFilter.topics);
+		const fromUrl = page.url.search !== '';
+		const initialFilter = fromUrl
+			? govPropFilterFromParams(page.url.searchParams)
+			: currentGovProposalFilterStore.value;
+		if (initialFilter !== null) {
+			if (initialFilter.has_vote_result !== null)
+				genericFilters[0].activeValue = initialFilter.has_vote_result;
+			if (initialFilter.legis_period) {
+				previousPeriod = initialFilter.legis_period;
+				legisPeriodFilter.activeValue = previousPeriod;
 			}
-			if (maybeStoredFilter.departments !== null) {
-				selectedDepartments = new SvelteSet(maybeStoredFilter.departments);
+			if (initialFilter.topics !== null) {
+				selectedTopics = new SvelteSet(initialFilter.topics);
 			}
-			if (maybeStoredFilter.date_from)
-				genericFilters[1].data!.dateFrom = maybeStoredFilter.date_from;
-			if (maybeStoredFilter.date_to) genericFilters[1].data!.dateTo = maybeStoredFilter.date_to;
-			if (maybeStoredFilter.page) {
-				if (maybeStoredFilter.page > (govProposals?.max_page ?? 1)) {
+			if (initialFilter.departments !== null) {
+				selectedDepartments = new SvelteSet(initialFilter.departments);
+			}
+			if (initialFilter.date_from) genericFilters[1].data!.dateFrom = initialFilter.date_from;
+			if (initialFilter.date_to) genericFilters[1].data!.dateTo = initialFilter.date_to;
+			if (!fromUrl && initialFilter.page) {
+				if (initialFilter.page > (govProposals?.max_page ?? 1)) {
 					currentPage = 1;
 				} else {
-					currentPage = maybeStoredFilter.page;
+					currentPage = initialFilter.page;
 				}
 			}
 		}
@@ -131,7 +145,8 @@
 		let filter: GovPropFilter = {
 			has_vote_result:
 				genericFilters[0].activeValue == undefined ? null : genericFilters[0].activeValue,
-			legis_period: legisPeriodFilter.activeValue == 'all' ? null : legisPeriodFilter.activeValue,
+			legis_period:
+				legisPeriodFilter.activeValue == 'all' ? null : (legisPeriodFilter.activeValue ?? null),
 			topics: selectedTopics.size > 0 ? [...selectedTopics] : null,
 			departments: selectedDepartments.size > 0 ? [...selectedDepartments] : null,
 			date_from: genericFilters[1].data?.dateFrom || null,
@@ -142,14 +157,16 @@
 		return filter;
 	};
 
-	const loadGovProps = async () => {
-		const filter = convertAndStoreFilter();
-		const nextUrl = convertGovPropFilterToUrl(filter, searchValue, new URL(page.url), sortOrder);
-		goto(nextUrl, {
-			keepFocus: true,
-			replaceState: true,
-			noScroll: true
-		});
+	const navigate = createListNavigation();
+
+	const loadGovProps = () => {
+		const nextUrl = convertGovPropFilterToUrl(
+			convertAndStoreFilter(),
+			searchValue,
+			new URL(page.url),
+			sortOrder
+		);
+		navigate(nextUrl);
 	};
 
 	const update = () => {
@@ -166,7 +183,7 @@
 		void genericFilters[1].data?.dateFrom;
 		void genericFilters[1].data?.dateTo;
 
-		if ((currentPage ?? 1) > (govProposals?.max_page ?? 1)) {
+		if (govProposals && (currentPage ?? 1) > govProposals.max_page) {
 			currentPage = 1;
 		}
 		untrack(update);
@@ -191,10 +208,7 @@
 		// Generic filter - Legislative period
 		const fetchedPeriods = await cachedAllLegisPeriods();
 		if (fetchedPeriods) {
-			legisPeriodFilter.options = [
-				{ title: t('filterOption.all'), value: 'all' },
-				...fetchedPeriods.map((p) => ({ title: p.gp, value: p.gp }))
-			];
+			periodOptions = fetchedPeriods.map((p) => p.gp);
 		}
 
 		const eurovocTopics = errorToNull(await get_eurovoc_topics());

@@ -1,6 +1,7 @@
 import type { Parliament } from '$lib/api/parliament';
 import { dashDateToDotDate, formatDuration } from '$lib/date';
 import { delegatePartyLabel } from '$lib/delegateCard';
+import { divisionName, roleName } from '$lib/i18n/germanTerms';
 import { getLocale, t } from '$lib/i18n/i18n.svelte';
 import { split_delegate_name } from '$lib/seo/delegate';
 import type { FullSpeech } from '$lib/speechTypes';
@@ -197,14 +198,14 @@ function introSentence(delegate: Delegate, subject: string, parliament: Parliame
 	if (!latest.end_date) {
 		return t('delegates.profile.intro.active', {
 			subject,
-			job: latest.name,
+			job: roleName(latest.name),
 			since,
 			constituency
 		});
 	}
 	return t('delegates.profile.intro.former', {
 		subject,
-		job: latest.name,
+		job: roleName(latest.name),
 		from: since,
 		to: new Date(latest.end_date).getFullYear(),
 		constituency
@@ -276,7 +277,9 @@ export function delegateProfileSentences(input: DelegateProfileInput): string[] 
 	const divisions = (delegate.divisions ?? []).filter((d) => d.trim());
 	const hasClub = delegate.party != null && delegate.party != 'OK';
 	if (parliament === 'at' && delegate.is_active && hasClub && divisions.length > 0) {
-		const list = joinList(divisions.map((d) => t('delegates.profile.quoted', { text: d.trim() })));
+		const list = joinList(
+			divisions.map((d) => t('delegates.profile.quoted', { text: divisionName(d.trim()) }))
+		);
 		sentences.push(
 			delegate.gender === 'f'
 				? t('delegates.profile.divisions.f', { divisions: list })

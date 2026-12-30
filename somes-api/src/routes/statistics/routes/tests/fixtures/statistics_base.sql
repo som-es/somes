@@ -3,7 +3,8 @@ CREATE TABLE delegates (
     name text NOT NULL,
     gender text,
     birthdate date,
-    party text
+    party text,
+    constituency text
 );
 
 CREATE TABLE plenar_infos (
@@ -98,15 +99,15 @@ CREATE TABLE votes (
     infavor boolean
 );
 
-INSERT INTO delegates (id, name, gender, birthdate, party) VALUES
-    (1, 'Delegate A', 'M', '1980-01-01', 'Party X'),
-    (2, 'Delegate B', 'F', '1970-01-01', 'Party Y'),
-    (3, 'Delegate C', 'M', '1990-01-01', 'Party Z'),
-    (4, 'Delegate D', 'F', '1985-01-01', 'Party X'),
-    (5, 'Delegate E', 'M', '1965-01-01', 'Party Y'),
-    (6, 'Delegate F', 'F', '1995-01-01', 'Party Z'),
-    (7, 'Delegate G', 'M', '1975-01-01', 'Party X'),
-    (8, 'Delegate H', 'F', NULL, 'Party W');
+INSERT INTO delegates (id, name, gender, birthdate, party, constituency) VALUES
+    (1, 'Delegate A', 'M', '1980-01-01', 'Party X', 'AUT'),
+    (2, 'Delegate B', 'F', '1970-01-01', 'Party Y', 'DEU'),
+    (3, 'Delegate C', 'M', '1990-01-01', 'Party Z', 'FRA'),
+    (4, 'Delegate D', 'F', '1985-01-01', 'Party X', 'AUT'),
+    (5, 'Delegate E', 'M', '1965-01-01', 'Party Y', 'DEU'),
+    (6, 'Delegate F', 'F', '1995-01-01', 'Party Z', 'FRA'),
+    (7, 'Delegate G', 'M', '1975-01-01', 'Party X', 'AUT'),
+    (8, 'Delegate H', 'F', NULL, 'Party W', NULL);
 
 INSERT INTO plenar_infos (id, legislative_period, raw_data_created_at) VALUES
     (1, 'XXV', '2020-01-01 00:00:00+00'),

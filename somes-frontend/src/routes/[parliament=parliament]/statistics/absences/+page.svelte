@@ -1,17 +1,21 @@
 <script lang="ts">
 	import { parliament_name } from '$lib/seo/text';
 	import { justPostStatistics } from '$lib/api/api';
+	import { getParliament } from '$lib/api/parliament';
 	import { t } from '$lib/i18n/i18n.svelte';
 	import StatisticsChartControl from '$lib/components/Statistics/StatisticsChartControl.svelte';
 	import type { StatisticsData } from '$lib/types';
 	import { mapAbsencesDelegate, mapAbsencesCategory } from '$lib/api/statistics-adapter';
 	import Container from '$lib/components/Layout/Container.svelte';
 
-	export let headingTag: 'h1' | 'h2' = 'h1';
+	let {
+		headingTag = 'h1',
+		selectedCategory = $bindable('delegate')
+	}: { headingTag?: 'h1' | 'h2'; selectedCategory?: string } = $props();
 
-	export let selectedCategory: string = 'delegate';
+	let selectedCountries: string[] = $state([]);
 
-	const chartDescriptions = {
+	const chartDescriptions = $derived({
 		'delegate.normalized': t('statistics.absences.desc.delegateNormalized'),
 		'delegate.absolute': t('statistics.absences.desc.delegateAbsolute'),
 		'party.normalized': t('statistics.absences.desc.partyNormalized'),
@@ -26,7 +30,7 @@
 		'line.absolute': t('statistics.absences.desc.lineAbsolute'),
 		'donut.normalized': t('statistics.absences.desc.donutNormalized'),
 		'donut.absolute': t('statistics.absences.desc.donutAbsolute')
-	};
+	});
 
 	const delegateSimpleAbsences = async (
 		gp: string | null,
@@ -38,6 +42,7 @@
 			legis_period: gp,
 			party: null,
 			gender,
+			countries: selectedCountries,
 			is_desc: isDesc,
 			normalized: normalized
 		});
@@ -59,6 +64,7 @@
 			legis_period: gp,
 			party: null,
 			gender,
+			countries: selectedCountries,
 			is_desc: isDesc,
 			normalized: normalized
 		});
@@ -80,6 +86,7 @@
 			legis_period: gp,
 			party: null,
 			gender,
+			countries: selectedCountries,
 			is_desc: isDesc,
 			normalized: normalized
 		});
@@ -101,6 +108,7 @@
 			legis_period: gp,
 			party: null,
 			gender,
+			countries: selectedCountries,
 			is_desc: isDesc,
 			normalized: normalized
 		});
@@ -122,6 +130,7 @@
 			legis_period: gp,
 			party: null,
 			gender,
+			countries: selectedCountries,
 			is_desc: isDesc,
 			normalized: normalized
 		});
@@ -134,7 +143,7 @@
 	};
 
 	// Get the appropriate function based on selected category
-	$: currentFunction = (() => {
+	const currentFunction = $derived.by(() => {
 		switch (selectedCategory) {
 			case 'delegate':
 				return delegateSimpleAbsences;
@@ -149,7 +158,7 @@
 			default:
 				return delegateSimpleAbsences;
 		}
-	})();
+	});
 </script>
 
 <svelte:head>
@@ -168,15 +177,19 @@
 			>{t('statistics.absences.h1')}</svelte:element
 		>
 		<p class="mt-2 text-base text-gray-700 dark:text-gray-300">
-			{t('statistics.absences.intro')}
+			{t('statistics.absences.intro', {
+				sessions: t(`statistics.sessions.${getParliament()}`)
+			})}
 		</p>
 	</div>
 
 	<StatisticsChartControl
+		statistic="absences"
 		headingTag={headingTag === 'h1' ? 'h2' : 'h3'}
 		height={520}
 		makeRequest={currentFunction}
 		bind:selectedCategory
+		bind:selectedCountries
 		valueLabel={t('statistics.absences.valueLabel')}
 		normalizedValueLabel={t('statistics.absences.normalizedValueLabel')}
 		{chartDescriptions}

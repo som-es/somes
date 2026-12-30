@@ -4,22 +4,12 @@ import {
 	vote_results_by_query_search
 } from '$lib/api/api';
 import type { Parliament } from '$lib/api/parliament';
+import { withListDefaults } from '$lib/listParams';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ fetch, setHeaders, url, params }) => {
+export const load: PageServerLoad = async ({ fetch, url, params }) => {
 	const parliament = params.parliament as Parliament;
-	if (process.env.NODE_ENV === 'production') {
-		setHeaders({
-			'cache-control': 'max-age=120'
-		});
-	}
-
-	const searchParams = url.searchParams;
-
-	if (searchParams.get('page') == null && searchParams.get('sort') == null) {
-		searchParams.set('page', '1');
-		searchParams.set('sort', 'Desc');
-	}
+	const searchParams = withListDefaults(new URLSearchParams(url.search));
 
 	const queryParams = searchParams.toString();
 	const filter = `${queryParams}&is_finished=true`;

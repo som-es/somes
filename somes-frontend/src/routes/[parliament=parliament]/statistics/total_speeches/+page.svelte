@@ -7,11 +7,14 @@
 	import { mapTotalSpeechesDelegate, mapTotalSpeechesCategory } from '$lib/api/statistics-adapter';
 	import Container from '$lib/components/Layout/Container.svelte';
 
-	export let headingTag: 'h1' | 'h2' = 'h1';
+	let {
+		headingTag = 'h1',
+		selectedCategory = $bindable('delegate')
+	}: { headingTag?: 'h1' | 'h2'; selectedCategory?: string } = $props();
 
-	export let selectedCategory: string = 'delegate';
+	let selectedCountries: string[] = $state([]);
 
-	const chartDescriptions = {
+	const chartDescriptions = $derived({
 		delegate: t('statistics.totalSpeeches.desc.delegate'),
 		party: t('statistics.totalSpeeches.desc.party'),
 		gender: t('statistics.totalSpeeches.desc.gender'),
@@ -19,7 +22,7 @@
 		legis: t('statistics.totalSpeeches.desc.legis'),
 		line: t('statistics.totalSpeeches.desc.line'),
 		donut: t('statistics.totalSpeeches.desc.donut')
-	};
+	});
 
 	const delegateSimpleTotalSpeeches = async (
 		gp: string | null,
@@ -31,6 +34,7 @@
 			legis_period: gp,
 			party: null,
 			gender,
+			countries: selectedCountries,
 			is_desc: isDesc
 		});
 
@@ -51,6 +55,7 @@
 			legis_period: gp,
 			party: null,
 			gender,
+			countries: selectedCountries,
 			is_desc: isDesc
 		});
 
@@ -71,6 +76,7 @@
 			legis_period: gp,
 			party: null,
 			gender,
+			countries: selectedCountries,
 			is_desc: isDesc
 		});
 
@@ -91,6 +97,7 @@
 			legis_period: gp,
 			party: null,
 			gender,
+			countries: selectedCountries,
 			is_desc: isDesc
 		});
 
@@ -111,6 +118,7 @@
 			legis_period: gp,
 			party: null,
 			gender,
+			countries: selectedCountries,
 			is_desc: isDesc
 		});
 
@@ -122,7 +130,7 @@
 	};
 
 	// Get the appropriate function based on selected category
-	$: currentFunction = (() => {
+	const currentFunction = $derived.by(() => {
 		switch (selectedCategory) {
 			case 'delegate':
 				return delegateSimpleTotalSpeeches;
@@ -137,7 +145,7 @@
 			default:
 				return delegateSimpleTotalSpeeches;
 		}
-	})();
+	});
 </script>
 
 <svelte:head>
@@ -161,10 +169,12 @@
 	</div>
 
 	<StatisticsChartControl
+		statistic="total-speeches"
 		headingTag={headingTag === 'h1' ? 'h2' : 'h3'}
 		makeRequest={currentFunction}
 		height={560}
 		bind:selectedCategory
+		bind:selectedCountries
 		valueLabel={t('statistics.totalSpeeches.valueLabel')}
 		normalizedValueLabel={t('statistics.totalSpeeches.normalizedValueLabel')}
 		{chartDescriptions}

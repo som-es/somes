@@ -120,7 +120,7 @@
 		<button
 			onclick={toggleMenu}
 			class="touch-manipulation rounded fill-white stroke-white p-2 hover:bg-surface-400"
-			aria-label="Menu"
+			aria-label={t('ui.menu')}
 		>
 			<!-- Hamburger Icon / Close Icon -->
 			{#if isOpen}

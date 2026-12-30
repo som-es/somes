@@ -160,9 +160,7 @@
 								/>
 							</Switch.Root>
 							<label class="cursor-pointer" for="storeEmailAnonymously">
-								<span class="block text-sm font-medium text-gray-800"
-									>E-Mail anonymisiert speichern</span
-								>
+								<span class="block text-sm font-medium text-gray-800">{t('login.anonymize')}</span>
 								<span class="mt-0.5 block text-xs text-gray-500">
 									{t('login.optionalMailNote')}
 								</span>
@@ -181,7 +179,7 @@
 					{#if otp_done}
 						<div class="flex flex-col gap-1.5">
 							<label class="text-sm font-medium text-gray-700" for="password"
-								>One-Time Passwort (OTP)</label
+								>{t('login.otpLabel')}</label
 							>
 							<input
 								id="password"

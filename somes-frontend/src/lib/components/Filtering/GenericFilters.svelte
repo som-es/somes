@@ -63,7 +63,9 @@
 					<div class="flex w-72 flex-wrap gap-1 text-sm">
 						{#each legisPeriodFilter.options as option}
 							<button
-								class="cursor-pointer rounded-lg border border-primary-300 {legisPeriodFilter.activeValue ===
+								disabled={option.disabledText !== undefined}
+								title={option.disabledText}
+								class="cursor-pointer rounded-lg border border-primary-300 disabled:cursor-not-allowed disabled:opacity-40 {legisPeriodFilter.activeValue ===
 								option.value
 									? 'bg-primary-300 dark:bg-primary-400'
 									: ''} px-2 py-1 text-xs md:text-sm"

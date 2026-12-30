@@ -5,14 +5,8 @@ import type { DecreeDelegate } from '$lib/components/Delegates/Decrees/types';
 import type { PageServerLoad } from './$types';
 import { or_error } from '$lib/api/load_error';
 
-export const load: PageServerLoad = async ({ fetch, params, setHeaders }) => {
+export const load: PageServerLoad = async ({ fetch, params }) => {
 	const parliament = params.parliament as Parliament;
-
-	if (process.env.NODE_ENV === 'production') {
-		setHeaders({
-			'cache-control': 'max-age=120'
-		});
-	}
 
 	const govDecree = or_error(await decree_by_ris_id(params.id, fetch, parliament));
 
