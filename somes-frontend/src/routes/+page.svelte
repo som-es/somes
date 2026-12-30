@@ -286,21 +286,20 @@
 			</div>
 			<div class="max-w-5xl space-y-8 px-4 text-center">
 				<h1
-					class="font-heading text-5xl leading-tight font-extrabold text-primary-900 md:text-7xl dark:text-primary-50"
+					class="font-heading text-[2.6rem] leading-tight font-extrabold text-balance text-primary-900 sm:text-5xl md:text-7xl dark:text-primary-50"
 				>
-					{t('landing.hero.firstWord')}
+					{t('landing.hero.lead')}
 					<span
 						class="bg-linear-to-r from-secondary-700 to-secondary-500 bg-clip-text text-transparent dark:from-secondary-400"
-						>{t('landing.hero.firstSpan')}</span
-					><br />
-					{t('landing.hero.secondWord')}
+						>{t('landing.hero.highlight')}</span
+					>
 					<span
 						class="bg-linear-to-r from-primary-500 to-tertiary-700 bg-clip-text text-transparent dark:from-tertiary-500"
-						>{t('landing.hero.secondSpan')}</span
+						>{t('landing.hero.end')}</span
 					>
 				</h1>
 				<p
-					class="mx-auto max-w-2xl text-lg leading-relaxed text-surface-600 md:text-xl dark:text-surface-300"
+					class="mx-auto max-w-2xl text-lg leading-relaxed text-balance text-surface-600 md:text-xl dark:text-surface-300"
 				>
 					{t('landing.hero.text')}
 				</p>
@@ -900,7 +899,7 @@
 						{t('landing.join.joinNow')}
 					</a>
 					<a
-						href="mailto:somes.austria@gmail.com"
+						href="mailto:kontakt@somes.at"
 						class="rounded-xl border border-primary-500 bg-primary-700 px-8 py-4 text-lg font-bold text-white transition-all hover:bg-primary-600"
 					>
 						{t('landing.join.contact')}

@@ -11,6 +11,9 @@ export function convertDecreeFilterToUrl(
 	const nextUrl = currentUrl ? currentUrl : new URL(plink('/history/decrees'), page.url.origin);
 	nextUrl.search = '';
 
+	// No stored filter: link to the clean URL, the server applies the same defaults.
+	if (!filter && !currentUrl) return nextUrl;
+
 	nextUrl.searchParams.set('page', '1');
 
 	if (!filter) {

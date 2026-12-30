@@ -10,6 +10,10 @@ export function convertGovPropFilterToUrl(
 ): URL {
 	const nextUrl = currentUrl ? currentUrl : new URL(plink('/history/proposals'), page.url.origin);
 	nextUrl.search = '';
+
+	// No stored filter: link to the clean URL, the server applies the same defaults.
+	if (!filter && !currentUrl) return nextUrl;
+
 	nextUrl.searchParams.set('page', '1');
 
 	if (!filter) {

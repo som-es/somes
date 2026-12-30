@@ -114,9 +114,9 @@
 				<p class="mt-4">
 					Wenn Sie vermuten, dass im Zuge der Verarbeitung Ihrer Daten Verstöße gegen das
 					Datenschutzrecht passiert sind, so haben Sie die Möglichkeit sich bei uns (<a
-						href="mailto:somes.austria@gmail.com"
+						href="mailto:kontakt@somes.at"
 						class="text-primary-600 underline decoration-primary-300 underline-offset-2 hover:text-primary-500"
-						>somes.austria@gmail.com</a
+						>kontakt@somes.at</a
 					>) oder der Datenschutzbehörde zu beschweren.
 				</p>
 			</section>
@@ -142,9 +142,8 @@
 							>Email</span
 						>
 						<a
-							href="mailto:somes.austria@gmail.com"
-							class="font-medium transition-colors hover:text-primary-600"
-							>somes.austria@gmail.com</a
+							href="mailto:kontakt@somes.at"
+							class="font-medium transition-colors hover:text-primary-600">kontakt@somes.at</a
 						>
 					</div>
 				</div>

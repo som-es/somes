@@ -65,10 +65,21 @@
 							>E-Mail</span
 						>
 						<a
-							href="mailto:somes.austria@gmail.com"
+							href="mailto:kontakt@somes.at"
 							class="font-medium underline decoration-primary-300 underline-offset-2 transition-colors hover:text-primary-600"
 						>
-							somes.austria@gmail.com
+							kontakt@somes.at
+						</a>
+					</div>
+					<div>
+						<span class="mb-1 block text-xs font-bold tracking-wider text-primary-500 uppercase"
+							>Telefon</span
+						>
+						<a
+							href="tel:+4367764049982"
+							class="font-medium underline decoration-primary-300 underline-offset-2 transition-colors hover:text-primary-600"
+						>
+							+43 677 64049982
 						</a>
 					</div>
 

@@ -51,6 +51,7 @@
 		showSpectrumMode?: boolean;
 		selectedChartMode?: ChartMode;
 		extraReservedHeight?: number;
+		headingTag?: 'h2' | 'h3';
 	}
 
 	const defaultCategoryOptions: CategoryOption[] = [
@@ -80,7 +81,8 @@
 		reloadKey = null,
 		showSpectrumMode = false,
 		selectedChartMode = $bindable<ChartMode>('bar'),
-		extraReservedHeight = 0
+		extraReservedHeight = 0,
+		headingTag = 'h2'
 	}: Props = $props();
 
 	const topOptions = [
@@ -641,7 +643,10 @@
 				class="flex flex-col gap-2 border-b border-gray-200 p-4 md:flex-row md:items-start md:justify-between dark:border-surface-700"
 			>
 				<div>
-					<h2 class="text-xl font-bold text-gray-900 dark:text-gray-50">{metricLabel}</h2>
+					<svelte:element
+						this={headingTag}
+						class="text-xl font-bold text-gray-900 dark:text-gray-50">{metricLabel}</svelte:element
+					>
 					<p class="mt-1 text-sm text-gray-600 dark:text-gray-300">
 						{chartDescription}
 					</p>
@@ -703,6 +708,7 @@
 			<CustomLineChart data={chartData} height={responsiveChartHeight} {selectedCategory} />
 		{:else}
 			<CustomBarChart
+				{headingTag}
 				data={chartData}
 				height={responsiveChartHeight}
 				{metricLabel}

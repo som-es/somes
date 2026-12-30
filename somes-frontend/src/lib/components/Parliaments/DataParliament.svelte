@@ -32,6 +32,7 @@
 		maxAngle?: number;
 		yOffset?: number;
 		colorMode?: SeatColorMode;
+		linkDelegates?: boolean;
 	}
 
 	let {
@@ -53,7 +54,8 @@
 		searchValue = '',
 		maxAngle = 180,
 		yOffset = 0,
-		colorMode = 'party'
+		colorMode = 'party',
+		linkDelegates = false
 	}: Props = $props();
 
 	let partyInfavorMap = $derived(createPartyInfavorMap(voteResult, localPartyColors));
@@ -224,6 +226,7 @@
 		{width}
 		{height}
 		{forceColor}
+		{linkDelegates}
 	/>
 	<!-- <GptBaseParliament class={clazz} {circles2d} {selected} {preview} {select} {width} {height} /> -->
 {/if}

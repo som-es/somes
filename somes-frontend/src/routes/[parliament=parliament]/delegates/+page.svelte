@@ -529,7 +529,10 @@
 </script>
 
 <svelte:head>
-	<title>{seo?.title ?? title}</title>
+	<title
+		>{seo?.title ??
+			t(data.parliament === 'at' ? 'seo.delegates.title.at' : 'seo.delegates.title.eu')}</title
+	>
 	<meta name="description" content={seo?.description ?? t('delegates.meta.description')} />
 	{#if seo}
 		{@html json_ld_script(seo.jsonLd)}
@@ -949,6 +952,7 @@
 								{supplyDate}
 								orderingFactor={-1}
 								showGovs={true}
+								linkDelegates
 								overrideDelegates
 								noSeats={!data.hasSeatInfo}
 								useOffset={data.hasSeatInfo}

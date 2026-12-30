@@ -180,11 +180,13 @@
 </script>
 
 <svelte:head>
-	<title>{t('seo.orientation.title', { parliament: parliament_name() })}</title>
-	<meta
-		name="description"
-		content={t('seo.orientation.description', { parliament: parliament_name() })}
-	/>
+	{#if headingTag === 'h1'}
+		<title>{t('seo.orientation.title', { parliament: parliament_name() })}</title>
+		<meta
+			name="description"
+			content={t('seo.orientation.description', { parliament: parliament_name() })}
+		/>
+	{/if}
 </svelte:head>
 
 <Container class="pb-12">
@@ -223,6 +225,7 @@
 	{/if}
 
 	<StatisticsChartControl
+		headingTag={headingTag === 'h1' ? 'h2' : 'h3'}
 		height={520}
 		makeRequest={loadOrientation}
 		reloadKey={selectedOrientation}

@@ -39,7 +39,8 @@
 		searchValue = '',
 		parliament = getParliament(),
 		partyColoring = partyColors,
-		colorMode = 'party'
+		colorMode = 'party',
+		linkDelegates = false
 	}: {
 		class?: string;
 		orderingFactor?: number;
@@ -66,6 +67,7 @@
 		parliament?: Parliament;
 		partyColoring?: Map<string, string>;
 		colorMode?: SeatColorMode;
+		linkDelegates?: boolean;
 	} = $props();
 
 	const [width, height, yOffset] = $derived.by((): [number, number, number] => {
@@ -211,6 +213,7 @@
 		{forceColor}
 		{searchValue}
 		{colorMode}
+		{linkDelegates}
 		maxAngle={parliament == 'at' || noSeats == true ? 180 : 240}
 		{yOffset}
 	/>

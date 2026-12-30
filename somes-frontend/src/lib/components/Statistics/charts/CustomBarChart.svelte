@@ -18,7 +18,8 @@
 		selectedCategory,
 		chartDescription,
 		infoQuestion = null,
-		infoAnswer = null
+		infoAnswer = null,
+		headingTag = 'h2'
 	}: {
 		data: ChartItem[];
 		height?: number;
@@ -27,6 +28,7 @@
 		chartDescription: string;
 		infoQuestion?: string | null;
 		infoAnswer?: string | null;
+		headingTag?: 'h2' | 'h3';
 	} = $props();
 
 	let hoveredIndex = $state<number | null>(null);
@@ -128,7 +130,9 @@
 	>
 		<div class="min-w-0">
 			<div class="flex min-w-0 flex-wrap items-center gap-2">
-				<h2 class="text-xl font-bold text-gray-900 dark:text-gray-50">{metricLabel}</h2>
+				<svelte:element this={headingTag} class="text-xl font-bold text-gray-900 dark:text-gray-50"
+					>{metricLabel}</svelte:element
+				>
 				{#if infoQuestion && infoAnswer}
 					<div class="group relative inline-block">
 						<button

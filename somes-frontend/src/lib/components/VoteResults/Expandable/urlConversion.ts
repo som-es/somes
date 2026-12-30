@@ -18,6 +18,9 @@ export function convertVoteResultFilterToUrl(
 
 	nextUrl.search = '';
 
+	// No stored filter: link to the clean URL, the server applies the same defaults.
+	if (filter === null && !currentUrl) return nextUrl;
+
 	const pageValue = 1;
 	nextUrl.searchParams.set('page', pageValue.toString());
 	if (filter === null) {

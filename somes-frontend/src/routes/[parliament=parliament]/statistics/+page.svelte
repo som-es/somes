@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Container from '$lib/components/Layout/Container.svelte';
 	import { parliament_name } from '$lib/seo/text';
 	import AbsencesStatistics from './absences/+page.svelte';
 	import ActivityStatistics from './activity/+page.svelte';
@@ -58,9 +59,15 @@
 <div class="statistics-snap-page">
 	{#each sections as section, index}
 		<section id={section.id} class="statistics-snap-section">
-			<div class="statistics-section-inner">
-				<div class="statistics-section-nav">
-					{#if index > 0}
+			<div class="statistics-section-inner" class:has-page-title={index === 0}>
+				{#if index === 0}
+					<Container>
+						<h1 class="mt-2 text-3xl font-bold sm:text-4xl">
+							{t('statistics.page.h1', { parliament: parliament_name() })}
+						</h1>
+					</Container>
+				{:else}
+					<div class="statistics-section-nav">
 						<button
 							type="button"
 							class="statistics-section-button"
@@ -70,9 +77,9 @@
 						>
 							<span aria-hidden="true">↑</span>
 						</button>
-					{/if}
-				</div>
-				<svelte:component this={section.component} headingTag={index === 0 ? 'h1' : 'h2'} />
+					</div>
+				{/if}
+				<svelte:component this={section.component} headingTag="h2" />
 				<div class="statistics-section-nav">
 					{#if index < sections.length - 1}
 						<button
@@ -98,6 +105,13 @@
 		scroll-padding-top: 0;
 	}
 
+	/* Keep snapped sections clear of the sticky mobile navbar. */
+	@media (max-width: 1023px) {
+		:global(html) {
+			scroll-padding-top: 5rem;
+		}
+	}
+
 	.statistics-snap-page {
 		scroll-snap-type: y mandatory;
 	}
@@ -116,6 +130,10 @@
 		display: grid;
 		grid-template-rows: 1.25rem minmax(0, 1fr) 2.75rem;
 		min-height: calc(100svh - 1.5rem);
+	}
+
+	.statistics-section-inner.has-page-title {
+		grid-template-rows: auto minmax(0, 1fr) 2.75rem;
 	}
 
 	.statistics-section-nav {

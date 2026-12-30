@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
+	import { plink } from '$lib/api/parliament';
 	import type { Bubble } from '$lib/parliament';
 	import { onDestroy, onMount } from 'svelte';
 
@@ -14,6 +15,7 @@
 		width?: number;
 		height?: number;
 		class?: string;
+		linkDelegates?: boolean;
 	}
 
 	let {
@@ -24,8 +26,15 @@
 		forceColor = null,
 		width = 830,
 		height = 900,
-		class: clazz = ''
+		class: clazz = '',
+		linkDelegates = false
 	}: Props = $props();
+
+	function selectFromLink(circle: Bubble, event: MouseEvent) {
+		if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+		event.preventDefault();
+		select(circle, event);
+	}
 
 	function handleKey(e: KeyboardEvent) {
 		if (!active || preview || !circles2d.length) return;
@@ -82,25 +91,25 @@
 		role="button"
 		tabindex="0"
 	>
-		{#each circles2d.flat(1) as circle, i}
+		{#snippet seat(circle: Bubble, linked: boolean)}
 			<circle
 				class="translated-circle outline-hidden"
-				type="button"
+				type={linked ? undefined : 'button'}
 				cx={circle.x}
 				cy={circle.y}
 				r={circle.r}
-				role="button"
+				role={linked ? undefined : 'button'}
 				onclick={(event) => {
-					if (preview) return;
+					if (preview || linked) return;
 					select(circle, event);
 				}}
 				onkeypress={(event) => {
-					if (preview) return;
+					if (preview || linked) return;
 					select(circle, event);
 				}}
 				fill={forceColor ? forceColor : circle.color}
 				fill-opacity={circle.opacity}
-				tabindex={0}
+				tabindex={linked ? undefined : 0}
 				stroke={circle.del != null &&
 				circle.del?.id == selected?.del?.id &&
 				selected !== selected?.del
@@ -114,6 +123,20 @@
 					</title>
 				{/if}
 			</circle>
+		{/snippet}
+		{#each circles2d.flat(1) as circle, i}
+			{#if linkDelegates && !preview && circle.del}
+				<a
+					href={plink(`/delegates?delegate=${circle.del.id}`)}
+					aria-label={circle.del.name}
+					data-sveltekit-preload-data="off"
+					onclick={(event) => selectFromLink(circle, event)}
+				>
+					{@render seat(circle, true)}
+				</a>
+			{:else}
+				{@render seat(circle, false)}
+			{/if}
 		{/each}
 	</svg>
 </div>

@@ -16,6 +16,13 @@ export const en = {
 	'common.none': 'None',
 	'common.events': 'Events',
 
+	// --- Error page ---
+	'error.notFound.title': 'Page not found',
+	'error.notFound.text': 'This page does not exist or has been moved.',
+	'error.other.title': 'Something went wrong',
+	'error.other.text': 'The page could not be loaded right now. Please try again later.',
+	'error.home': 'Home page',
+
 	// --- Navigation (Navbar / Sidebar) ---
 	'nav.news': 'News',
 	'nav.votes': 'Votes',
@@ -94,6 +101,9 @@ export const en = {
 	'seo.unfinished.title': 'Pending motions in the {parliament} | Somes',
 	'seo.unfinished.description':
 		'Motions in the {parliament} that have been submitted and will be voted on soon.',
+	'seo.delegates.title.at':
+		'All members of the Austrian National Council: speeches & votes | Somes',
+	'seo.delegates.title.eu': 'All members of the European Parliament: speeches & votes | Somes',
 	'seo.statistics.title': 'Statistics on the {parliament} | Somes',
 	'seo.statistics.description':
 		'Who misses the most sessions, who speaks the longest, who gets the most calls to order? Statistics on all members of the {parliament}.',
@@ -119,12 +129,11 @@ export const en = {
 	'landing.join': 'Get involved',
 	'landing.joinNow': 'Become a member',
 	'landing.badge': 'Association for Democracy and Transparency',
-	'landing.hero.firstWord': 'Understand',
-	'landing.hero.firstSpan': 'democracy.',
-	'landing.hero.secondWord': 'Shape',
-	'landing.hero.secondSpan': 'the future.',
+	'landing.hero.lead': 'See how',
+	'landing.hero.highlight': 'your parliament',
+	'landing.hero.end': 'votes.',
 	'landing.hero.text':
-		'We bring democracy straight to you. With the somes platform and interactive events, we make politics transparent and easy to grasp.',
+		'Every vote in the Austrian National Council and the European Parliament, clearly summarised.',
 	'landing.hero.ctaPlatform': 'Go to the somes platform',
 	'landing.hero.ctaEvents': 'Our events',
 	'landing.platform.title': 'Somes platform',
@@ -460,6 +469,7 @@ export const en = {
 	'event.cancel': 'Cancel',
 	'event.save': 'Save',
 	'event.createBtn': 'Create',
+	'statistics.page.h1': 'Statistics on the {parliament}',
 	'statistics.page.title': 'Statistics - Parliament Information System',
 	'statistics.page.description': 'Parliamentary statistics as scrollable overview',
 	'statistics.section.speechTime': 'Speech time',

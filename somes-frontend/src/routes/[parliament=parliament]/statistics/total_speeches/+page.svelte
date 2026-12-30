@@ -141,11 +141,13 @@
 </script>
 
 <svelte:head>
-	<title>{t('seo.totalSpeeches.title', { parliament: parliament_name() })}</title>
-	<meta
-		name="description"
-		content={t('seo.totalSpeeches.description', { parliament: parliament_name() })}
-	/>
+	{#if headingTag === 'h1'}
+		<title>{t('seo.totalSpeeches.title', { parliament: parliament_name() })}</title>
+		<meta
+			name="description"
+			content={t('seo.totalSpeeches.description', { parliament: parliament_name() })}
+		/>
+	{/if}
 </svelte:head>
 
 <Container class="pb-12">
@@ -159,6 +161,7 @@
 	</div>
 
 	<StatisticsChartControl
+		headingTag={headingTag === 'h1' ? 'h2' : 'h3'}
 		makeRequest={currentFunction}
 		height={560}
 		bind:selectedCategory

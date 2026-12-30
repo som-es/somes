@@ -10,9 +10,9 @@ test.describe('locale smoke', () => {
 		const response = await page.goto('/');
 		// The SSR output must already be German (no client-side flash)
 		const html = await response.text();
-		expect(html).toContain('Demokratie');
+		expect(html).toContain('So stimmt');
 
-		await expect(page.getByRole('heading', { level: 1 }).first()).toContainText('Demokratie');
+		await expect(page.getByRole('heading', { level: 1 }).first()).toContainText('So stimmt dein Parlament ab.');
 	});
 
 	test('EU pages render in English by default (SSR)', async ({ page }) => {

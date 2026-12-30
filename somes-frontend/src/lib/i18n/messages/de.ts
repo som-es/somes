@@ -17,6 +17,14 @@ export const de = {
 	'common.none': 'Keine',
 	'common.events': 'Events',
 
+	// --- Error page ---
+	'error.notFound.title': 'Seite nicht gefunden',
+	'error.notFound.text': 'Diese Seite gibt es nicht oder sie wurde verschoben.',
+	'error.other.title': 'Etwas ist schiefgelaufen',
+	'error.other.text':
+		'Die Seite konnte gerade nicht geladen werden. Bitte versuche es später erneut.',
+	'error.home': 'Startseite',
+
 	// --- Navigation (Navbar / Sidebar) ---
 	'nav.news': 'Neuigkeiten',
 	'nav.votes': 'Abstimmungen',
@@ -94,6 +102,8 @@ export const de = {
 	'seo.unfinished.title': 'Eingebrachte Anträge im {parliament} | Somes',
 	'seo.unfinished.description':
 		'Anträge im {parliament}, die eingebracht wurden und bald zur Abstimmung stehen.',
+	'seo.delegates.title.at': 'Alle Abgeordneten im Nationalrat: Reden & Abstimmungen | Somes',
+	'seo.delegates.title.eu': 'Alle Abgeordneten im EU-Parlament: Reden & Abstimmungen | Somes',
 	'seo.statistics.title': 'Statistiken zum {parliament} | Somes',
 	'seo.statistics.description':
 		'Wer fehlt am häufigsten, wer redet am längsten, wer bekommt die meisten Ordnungsrufe? Statistiken zu allen Abgeordneten im {parliament}.',
@@ -119,12 +129,11 @@ export const de = {
 	'landing.join': 'Mitmachen',
 	'landing.joinNow': 'Mitglied werden',
 	'landing.badge': 'Verein für Demokratie und Transparenz',
-	'landing.hero.firstWord': 'Demokratie',
-	'landing.hero.firstSpan': 'verstehen.',
-	'landing.hero.secondWord': 'Zukunft',
-	'landing.hero.secondSpan': 'gestalten.',
+	'landing.hero.lead': 'So stimmt',
+	'landing.hero.highlight': 'dein Parlament',
+	'landing.hero.end': 'ab.',
 	'landing.hero.text':
-		'Wir bringen Demokratie direkt zu dir. Mit der somes Plattform und interaktiven Events machen wir Politik transparent und einfach greifbar.',
+		'Alle Abstimmungen im österreichischen Nationalrat und im EU-Parlament, verständlich zusammengefasst.',
 	'landing.hero.ctaPlatform': 'Zur Somes Plattform',
 	'landing.hero.ctaEvents': 'Unsere Events',
 	'landing.platform.title': 'Somes Plattform',
@@ -462,6 +471,7 @@ export const de = {
 	'event.cancel': 'Abbrechen',
 	'event.save': 'Speichern',
 	'event.createBtn': 'Erstellen',
+	'statistics.page.h1': 'Statistiken zum {parliament}',
 	'statistics.page.title': 'Statistiken - Parlamentsinformationssystem',
 	'statistics.page.description': 'Parlamentarische Statistiken als scrollbare Gesamtübersicht',
 	'statistics.section.speechTime': 'Redezeit',
