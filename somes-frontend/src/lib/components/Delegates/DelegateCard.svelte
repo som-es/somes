@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { t } from '$lib/i18n/i18n.svelte';
-	import { divisionName, roleName } from '$lib/i18n/germanTerms';
 	import { partyToColor, partyColors as globalPartyColors } from '$lib/partyColor';
 	import type { Delegate, DelegateFavo, DelegateQA } from '$lib/types';
 	import { currentDelegateStore } from '$lib/stores/stores';
@@ -191,7 +190,7 @@
 			{#each mandates ?? [] as mandate}
 				<div class="mt-1 flex w-full items-center">
 					<h6 class="text-base text-wrap xl:leading-tight">
-						{mandate.name ? roleName(mandate.name) : ''}
+						{mandate.name}
 					</h6>
 				</div>
 			{/each}
@@ -208,7 +207,7 @@
 			{/if}
 			{#if delegate.divisions != null && delegate.divisions.length > 0}
 				<hr class="my-1 !border-t-2 border-gray-500" />
-				<h3>{delegate.divisions.map(divisionName).join(', ')}</h3>
+				<h3>{delegate.divisions.join(', ')}</h3>
 			{/if}
 		</div>
 

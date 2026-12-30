@@ -971,12 +971,6 @@
 </Container>
 
 <style>
-	.entry {
-		border-radius: 0.9rem;
-		box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-		padding: 11px;
-		gap: 10px;
-	}
 	/* .grid-container-with-emphasis {
 		box-sizing: border-box;
 		display: grid;
@@ -1003,66 +997,13 @@
 		flex-basis: 100%;
 	}
 
-	@media (min-width: 768px) {
-		.parliament-item {
-			grid-area: p;
-			flex-basis: 66%;
-		}
-	}
-
-	@media (min-width: 768px) {
-		.delegate-item {
-			grid-area: d;
-			flex-basis: 33%;
-		}
-	}
-
-	.topics-item {
-		grid-area: t;
-		/* flex-basis: 40%; */
-	}
-
 	.emphasis-item {
 		grid-area: e;
-		flex-basis: 100%;
-	}
-
-	.info-item {
-		grid-area: i;
-		/* flex-basis: 60%; */
-	}
-	.search-item {
-		grid-area: search;
-		flex-basis: 100%;
-	}
-
-	.simple-yes-no-item {
-		grid-area: eyn;
-		flex-basis: 100%;
-	}
-
-	.named-vote-info-item {
-		grid-area: nvi;
 		flex-basis: 100%;
 	}
 
 	.speeches-item {
 		grid-area: speeches;
 		flex-basis: 100%;
-	}
-
-	.grid-container-without-emphasis {
-		/* box-sizing: border-box; */
-		display: grid;
-		min-width: 0;
-		min-height: 0;
-		grid-template-columns: 3fr 1fr;
-		grid-template-rows: auto 2fr auto auto;
-		grid-template-areas:
-			'ti ti'
-			'p d'
-			'r r'
-			'i t';
-		padding: 10px;
 	}
 </style>

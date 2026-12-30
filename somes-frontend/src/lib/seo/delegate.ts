@@ -1,6 +1,5 @@
 import type { Parliament } from '$lib/api/parliament';
 import { delegatePartyLabel } from '$lib/delegateCard';
-import { roleName } from '$lib/i18n/germanTerms';
 import type { Locale } from '$lib/i18n/i18n.svelte';
 import { de } from '$lib/i18n/messages/de';
 import { en } from '$lib/i18n/messages/en';
@@ -88,8 +87,7 @@ export function delegate_seo(delegate: Delegate, parliament: Parliament, locale:
 	const latestRole = [...(delegate.mandates ?? [])]
 		.filter((m) => m.name)
 		.sort((a, b) => (b.start_date ?? '').localeCompare(a.start_date ?? ''))[0]?.name;
-	const jobTitle =
-		(latestRole && (locale === 'en' ? roleName(latestRole) : latestRole)) || council.job;
+	const jobTitle = latestRole || council.job;
 
 	const jsonLd: Record<string, unknown> = {
 		'@context': 'https://schema.org',

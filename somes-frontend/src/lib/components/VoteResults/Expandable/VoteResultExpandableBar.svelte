@@ -192,7 +192,7 @@
 	</a>
 	{#if open && !unexpandable}
 		<div transition:slide={{ duration: 240 }}>
-			<VoteResultExpanded {voteResult} bind:open />
+			<VoteResultExpanded {voteResult} />
 		</div>
 	{/if}
 </div>
@@ -208,14 +208,4 @@
 		display: grid;
 		grid-template-columns: 2fr 1fr;
 	} */
-
-	#open :global(.right-arrow) {
-		transform: rotate(90deg);
-		transition: transform 0.35s;
-	}
-
-	#closed :global(.right-arrow) {
-		transform: rotate(0deg);
-		transition: transform 0.35s;
-	}
 </style>

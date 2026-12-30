@@ -6,7 +6,7 @@
 
 <label class="toggleSwitch nolabel">
 	<input type="checkbox" bind:checked />
-	<a hidden></a>
+	<i hidden></i>
 	<span>
 		<span class="left-span">{leftText}</span>
 		<span class="right-span">{rightText}</span>
@@ -43,7 +43,7 @@
 		height: 20px;
 		vertical-align: middle;
 	}
-	.toggleSwitch input:focus ~ a {
+	.toggleSwitch input:focus ~ i {
 		outline: none;
 	}
 
@@ -79,7 +79,7 @@
 		text-align: center;
 		line-height: 34px;
 	}
-	.toggleSwitch a {
+	.toggleSwitch i {
 		position: absolute;
 		right: 50%;
 		z-index: 4;
@@ -123,7 +123,7 @@
 		-moz-transition: all 0.2s ease-out;
 		transition: all 0.2s ease-out;
 	}
-	.toggleSwitch input:checked ~ a {
+	.toggleSwitch input:checked ~ i {
 		left: calc(50% - 3px);
 	}
 

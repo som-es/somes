@@ -11,7 +11,6 @@
 	import MovingArrowButton from '$lib/components/UI/MovingArrowButton.svelte';
 
 	export let voteResult: VoteResult;
-	export let open: boolean = true;
 
 	let delsAtDate: Delegate[] = [];
 

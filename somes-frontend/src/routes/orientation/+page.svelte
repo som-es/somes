@@ -20,13 +20,13 @@
 	};
 
 	let { data }: PageProps = $props();
-	const allQuestions = (data.questions ?? []) as OrientationQuestion[];
+	const allQuestions = $derived((data.questions ?? []) as OrientationQuestion[]);
 
 	const session = orientationQuizSession;
 
 	// Start: question counts for the short/long cards
-	const shortCount = allQuestions.filter((q) => q.is_part_of.includes('short')).length;
-	const longCount = allQuestions.filter((q) => q.is_part_of.includes('long')).length;
+	const shortCount = $derived(allQuestions.filter((q) => q.is_part_of.includes('short')).length);
+	const longCount = $derived(allQuestions.filter((q) => q.is_part_of.includes('long')).length);
 
 	// Quiz: questions of the chosen length, in order
 	let filteredQuestions = $derived(() => {

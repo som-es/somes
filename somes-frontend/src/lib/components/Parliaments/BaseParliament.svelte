@@ -92,6 +92,7 @@
 		tabindex="0"
 	>
 		{#snippet seat(circle: Bubble, linked: boolean)}
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 			<circle
 				class="translated-circle outline-hidden"
 				type={linked ? undefined : 'button'}

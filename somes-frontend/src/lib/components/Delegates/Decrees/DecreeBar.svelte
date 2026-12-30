@@ -90,9 +90,6 @@
 			</div>
 		{/if}
 	</a>
-	<!-- <div use:collapse={{ open, duration }}>
-		<DecreeBarExpanded {decree} bind:open />
-	</div> -->
 </div>
 
 <style>

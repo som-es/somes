@@ -1,4 +1,5 @@
 import {
+	errorToNull,
 	isHasError,
 	latest_decrees,
 	latest_ministrial_proposals,
@@ -80,13 +81,12 @@ export const load: PageServerLoad = async ({ fetch }) => {
 	const data = {
 		nextPlenarDate,
 		platformItems,
-		somesEvents
+		somesEvents: errorToNull(somesEvents) ?? []
 	};
 
-	internalCache = {
-		data,
-		timestamp: now
-	};
+	if (![latestVotes, latestMinisterialProposals, latestDecrees, somesEvents].some(isHasError)) {
+		internalCache = { data, timestamp: now };
+	}
 
 	return data;
 };

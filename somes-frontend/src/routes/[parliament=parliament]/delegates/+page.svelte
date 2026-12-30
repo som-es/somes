@@ -520,7 +520,9 @@
 		data.parliament == 'at' ? t('delegates.title.at') : t('delegates.title.eu')
 	);
 
-	let seo = $derived(data.delegate ? delegate_seo(data.delegate, data.parliament, getLocale()) : null);
+	let seo = $derived(
+		data.delegate ? delegate_seo(data.delegate, data.parliament, getLocale()) : null
+	);
 
 	let updatedAt = $derived.by(() => {
 		const latest = delegates.reduce<string | null>(
@@ -1385,38 +1387,6 @@
 <!-- </div> -->
 
 <style>
-	.entry {
-		border-radius: 0.9rem;
-		box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-		padding: 20px;
-		gap: 10px;
-	}
-
-	.grid-container {
-		box-sizing: border-box;
-		display: grid;
-		min-width: 0;
-		min-height: 0;
-		grid-template-columns: 3fr 1fr;
-		grid-template-rows: 2fr auto;
-		grid-template-areas:
-			'p d'
-			'i .';
-		/* "i i i a"; */
-		padding: 10px;
-	}
-
-	.grid-container > div {
-		padding: 20px 0;
-	}
-
-	@media (min-width: 768px) {
-		.delegate-item {
-			grid-area: d;
-			flex-basis: 33%;
-		}
-	}
-
 	.title-item {
 		flex-basis: 100%;
 	}
@@ -1425,17 +1395,6 @@
 		grid-area: i;
 		/* overflow: hidden; */
 		/* min-width: 0; */
-	}
-
-	.activity-item {
-		grid-area: activity;
-	}
-
-	.grid-tile-content {
-		display: flex;
-		justify-content: center;
-		flex-direction: column;
-		align-items: center;
 	}
 
 	/* Custom CSS for the slider */

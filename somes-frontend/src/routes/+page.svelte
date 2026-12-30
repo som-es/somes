@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount, onDestroy } from 'svelte';
+	import { onMount, onDestroy, untrack } from 'svelte';
 	import { fade, fly, slide } from 'svelte/transition';
 	import somesWithText from '$lib/assets/somes_with_text2.svg?raw';
 	import { resolve } from '$app/paths';
@@ -107,7 +107,7 @@
 	const rawPlatformItems: PlatformItem[] = $derived(data.platformItems);
 
 	let eventsData: DialogEvent[] = $state(
-		$state.snapshot(data.somesEvents).map((event) => {
+		$state.snapshot(untrack(() => data.somesEvents)).map((event) => {
 			return { event, dialogOpen: false, hidden: false };
 		})
 	);

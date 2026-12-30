@@ -195,6 +195,7 @@
 				ontouchmove={stopScrollChaining}
 			>
 				{#each data as item, index}
+					<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 					<div
 						class="chart-row grid items-center gap-3"
 						style="min-height: {rowHeight}px;"

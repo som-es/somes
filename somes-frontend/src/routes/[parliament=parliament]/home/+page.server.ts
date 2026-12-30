@@ -133,10 +133,17 @@ const refreshing: Partial<Record<Parliament, Promise<HomeData>>> = {};
 function refresh(parliament: Parliament): Promise<HomeData> {
 	refreshing[parliament] ??= loadHomeData(parliament)
 		.then((data) => {
-			if (!isHasError(data.latestVotes) || !internalCache[parliament]) {
-				internalCache[parliament] = { data, timestamp: Date.now() };
+			const { latestVotes, latestMinisterialProposals, latestDecrees, latestSessionActivity } =
+				data;
+			if (
+				[latestVotes, latestMinisterialProposals, latestDecrees, latestSessionActivity].some(
+					isHasError
+				)
+			) {
+				return internalCache[parliament]?.data ?? data;
 			}
-			return internalCache[parliament].data;
+			internalCache[parliament] = { data, timestamp: Date.now() };
+			return data;
 		})
 		.finally(() => {
 			delete refreshing[parliament];

@@ -17,8 +17,6 @@
 
 	export let govProposal: GovProposal;
 	export let delegate: Delegate;
-	export let showDelegate: boolean = false;
-	export let open: boolean = true;
 
 	function onShowDetails(govProposal: GovProposal, delegate: Delegate) {
 		currentGovProposalDelegateStore.value = { gov_proposal: govProposal, delegate };

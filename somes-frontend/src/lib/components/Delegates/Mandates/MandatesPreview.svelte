@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { t } from '$lib/i18n/i18n.svelte';
-	import { roleName } from '$lib/i18n/germanTerms';
 	import type { FullMandate, LegisPeriod } from '$lib/types';
 	import { partyToColor } from '$lib/partyColor';
 	import { formatDate } from '$lib/date';
@@ -223,7 +222,7 @@
 						>
 							<Tooltip.Arrow class="text-gray-900 dark:text-gray-100" />
 							<div class="mb-0.5 text-sm font-bold whitespace-normal">
-								{mandate.name ? roleName(mandate.name) : getMandateType(mandate)}
+								{mandate.name || getMandateType(mandate)}
 							</div>
 							{#if mandate.party}
 								<div class="mb-0.5 flex items-center gap-1.5">
