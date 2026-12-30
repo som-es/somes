@@ -23,15 +23,11 @@ export function deleteEvent(eventId: number): Promise<null | HasError> {
 	return deleteWithAuth('v1/events/delete', { id: eventId });
 }
 
-export type PlatformItemType = 'vote' | 'proposal' | 'decree';
-
-export interface PlatformItem {
-	id: number;
-	path?: string;
-	type: PlatformItemType;
+export interface LatestItem {
 	title: string;
+	path: string;
 	date: string;
-	status?: 'accepted' | 'rejected' | 'pending';
+	accepted?: boolean;
 }
 
 export interface DialogEvent {

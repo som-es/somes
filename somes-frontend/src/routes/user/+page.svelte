@@ -244,8 +244,11 @@
 		gotoHistory('/home');
 	}
 
+	let deleteFailed = $state(false);
+
 	async function handleDeleteAccount() {
-		await delete_account();
+		deleteFailed = isHasError(await delete_account());
+		if (deleteFailed) return;
 		jwtStore.value = null;
 		gotoHistory('/home');
 	}
@@ -758,6 +761,11 @@
 					<SButton class="bg-red-500 text-white hover:bg-red-600" onclick={handleDeleteAccount}>
 						{t('user.deleteAccount')}
 					</SButton>
+					{#if deleteFailed}
+						<p class="mt-3 text-sm font-semibold text-red-700 dark:text-red-400" role="alert">
+							{t('user.deleteFailed')}
+						</p>
+					{/if}
 				</div>
 			</div>
 		</div>

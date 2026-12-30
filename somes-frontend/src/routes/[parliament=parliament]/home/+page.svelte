@@ -9,6 +9,7 @@
 	import SessionActivityOverview from '$lib/components/PlenarySessions/SessionActivityOverview.svelte';
 	import type { PageProps } from './$types';
 	import { errorToNull } from '$lib/api/api';
+	import VoteSimulator from '$lib/components/VoteResults/Simulator/VoteSimulator.svelte';
 	import VoteResultExpandableBar from '$lib/components/VoteResults/Expandable/VoteResultExpandableBar.svelte';
 	import { convertVoteResultFilterToUrl } from '$lib/components/VoteResults/Expandable/urlConversion';
 	import {
@@ -33,6 +34,14 @@
 	let decrees: DecreeDelegate[] | null = $derived(errorToNull(data.latestDelegateDecrees));
 	let latestSessionActivity = $derived(errorToNull(data.latestSessionActivity));
 
+	const PREVIEW_COUNT = 3;
+	let expanded = $state({
+		userVotes: false,
+		userProposals: false,
+		userDecrees: false,
+		proposals: false,
+		decrees: false
+	});
 	let userVoteResults: VoteResult[] | null = $state(null);
 	let userGovProposals: GovProposalDelegate[] | null = $state(null);
 	let userDecrees: DecreeDelegate[] | null = $state(null);
@@ -144,6 +153,18 @@
 	/>
 </svelte:head>
 
+{#snippet expandButton(list: keyof typeof expanded, count: number)}
+	{#if count > PREVIEW_COUNT}
+		<button
+			class="mt-3 text-base text-gray-800 hover:text-black dark:text-gray-300 dark:hover:text-white"
+			aria-expanded={expanded[list]}
+			onclick={() => (expanded[list] = !expanded[list])}
+		>
+			{expanded[list] ? t('emphasis.less') : `${t('emphasis.more')} (${count - PREVIEW_COUNT})`}
+		</button>
+	{/if}
+{/snippet}
+
 <Container>
 	{#if data.parliament == 'at'}
 		<ParliamentHint />
@@ -155,6 +176,11 @@
 		plenarySessions={data.plenarySessions}
 		parliament={data.parliament}
 	/>
+	{#if data.simulator}
+		<div class="mt-6">
+			<VoteSimulator {...data.simulator} allSeats={data.allSeats} />
+		</div>
+	{/if}
 	<h1 class="mt-6 px-1 pt-2 text-3xl font-bold sm:p-0 sm:text-4xl">{t('home.latestVotes')}</h1>
 	<span class="mb-2 ml-1 block text-base text-gray-800 sm:mt-1 sm:ml-0 dark:text-gray-200">
 		{#if voteDate}
@@ -165,10 +191,11 @@
 	{#if userVoteResults && userVoteResults.length > 0}
 		<h2 class="text-xl font-semibold sm:text-2xl">{t('home.byInterest')}</h2>
 		<div class="mt-2 flex flex-col gap-5">
-			{#each userVoteResults as voteResult}
+			{#each expanded.userVotes ? userVoteResults : userVoteResults.slice(0, PREVIEW_COUNT) as voteResult}
 				<VoteResultExpandableBar {voteResult} class="" />
 			{/each}
 		</div>
+		{@render expandButton('userVotes', userVoteResults.length)}
 		<h2 class="mt-5 text-xl font-semibold sm:text-2xl">{t('home.other')}</h2>
 	{/if}
 	{#if voteResults}
@@ -230,18 +257,26 @@
 			{t('home.ministerialDrafts')}
 		</h2>
 		{#if govProposals}
-			{#if userGovProposals}
+			{#if userGovProposals?.length}
 				<h2 class="text-xl font-semibold sm:text-2xl">{t('home.byInterest')}</h2>
 
-				<LatestProposals govProposals={userGovProposals} />
+				<LatestProposals
+					govProposals={expanded.userProposals
+						? userGovProposals
+						: userGovProposals.slice(0, PREVIEW_COUNT)}
+				/>
+				{@render expandButton('userProposals', userGovProposals.length)}
 			{/if}
-			{#if userGovProposals}
+			{#if userGovProposals?.length}
 				<h2 class="mt-2 text-xl font-semibold sm:text-2xl">{t('home.other')}</h2>
 			{/if}
 			{#if govProposals.length == 0}
 				<div class="w-full rounded-lg bg-surface-100-900 p-20 text-center">{t('home.none')}</div>
 			{:else}
-				<LatestProposals {govProposals} />
+				<LatestProposals
+					govProposals={expanded.proposals ? govProposals : govProposals.slice(0, PREVIEW_COUNT)}
+				/>
+				{@render expandButton('proposals', govProposals.length)}
 			{/if}
 			<div class="mt-3">
 				<a
@@ -290,29 +325,31 @@
 			{t('home.decrees')}
 		</h2>
 		{#if decrees}
-			{#if userDecrees}
+			{#if userDecrees?.length}
 				<h2 class="text-xl font-semibold sm:text-2xl">{t('home.byInterest')}</h2>
-				{#each userDecrees as decree (decree.decree.ris_id)}
+				{#each expanded.userDecrees ? userDecrees : userDecrees.slice(0, PREVIEW_COUNT) as decree (decree.decree.ris_id)}
 					<DecreeBar
 						{decree}
 						showDelegate
 						coloring="bg-primary-300 hover:bg-primary-400 dark:bg-primary-500 dark:hover:bg-primary-600 dark:text-white"
 					/>
 				{/each}
+				{@render expandButton('userDecrees', userDecrees.length)}
 			{/if}
-			{#if userDecrees}
+			{#if userDecrees?.length}
 				<h2 class="mt-2 text-xl font-semibold sm:text-2xl">{t('home.other')}</h2>
 			{/if}
 			{#if decrees.length == 0}
 				<div class="w-full rounded-lg bg-surface-100-900 p-20 text-center">{t('home.none')}</div>
 			{:else}
-				{#each decrees as decree (decree.decree.ris_id)}
+				{#each expanded.decrees ? decrees : decrees.slice(0, PREVIEW_COUNT) as decree (decree.decree.ris_id)}
 					<DecreeBar
 						{decree}
 						showDelegate
 						coloring="bg-primary-300 hover:bg-primary-400 dark:bg-primary-500 dark:hover:bg-primary-600 dark:text-white"
 					/>
 				{/each}
+				{@render expandButton('decrees', decrees.length)}
 			{/if}
 			<div class="mt-3">
 				<a

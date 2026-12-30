@@ -58,7 +58,7 @@ WITH ranked AS (
     SELECT sh.*,
            ROW_NUMBER() OVER (
                PARTITION BY sh.delegate_id
-               ORDER BY $1::date - sh.insertion_date::date ASC
+               ORDER BY sh.insertion_date DESC, sh.id DESC
            ) AS rn
     FROM seat_history sh
     WHERE sh.gp = $2

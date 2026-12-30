@@ -10,6 +10,7 @@ import {
 import { fetchDelegates } from '$lib/api/fetch_delegates';
 import { cachedAllSeats } from '$lib/caching/seats';
 import type { DecreeDelegate } from '$lib/components/Delegates/Decrees/types';
+import { chamberDelegates, contestedVotes } from '$lib/components/VoteResults/Simulator/chamber';
 import { next_plenar_date } from '$lib/components/PlenarySessions/api';
 import type { Parliament } from '$lib/api/parliament';
 import type { Delegate, HasError, VoteResult } from '$lib/types';
@@ -19,6 +20,7 @@ import { volksbg_weeks, type VolksbgEintragungswoche } from '../../types';
 
 const internalCache: Record<string, { data: HomeData; timestamp: number }> = {};
 
+const SIMULATOR_VOTE_COUNT = 6;
 const CACHE_DURATION_MS = 1000 * 60 * 10;
 
 function currentVolksbgWeek(
@@ -108,6 +110,17 @@ async function loadHomeData(parliament: Parliament) {
 		hasDelegate
 	);
 
+	const votes = parliament === 'at' ? (errorToNull(latestVotes) ?? []) : [];
+	const sessionId = votes[0]?.legislative_initiative.plenary_session_id;
+	const simulatorVotes = contestedVotes(
+		votes.filter((vote) => vote.legislative_initiative.plenary_session_id === sessionId),
+		SIMULATOR_VOTE_COUNT
+	);
+	const simulator =
+		simulatorVotes.length > 0
+			? { votes: simulatorVotes, ...(await chamberDelegates(simulatorVotes[0], fetch)) }
+			: null;
+
 	let plenarySessions = null;
 	if (parliament === 'eu') {
 		plenarySessions = errorToNull(await cachedPlenarySessions(true, fetch, parliament));
@@ -121,6 +134,7 @@ async function loadHomeData(parliament: Parliament) {
 		latestDelegateDecrees,
 		latestSessionActivity,
 		allSeats,
+		simulator,
 		plenarySessions,
 		volksbgWeek: currentVolksbgWeek(volksbgWeeks)
 	};

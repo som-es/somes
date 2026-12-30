@@ -15,7 +15,7 @@ fn generate_mcp_token() -> String {
     format!("mcp_{}", URL_SAFE_NO_PAD.encode(bytes))
 }
 
-async fn revoke_mcp_token(
+pub async fn revoke_mcp_token(
     redis: &mut (impl redis::aio::ConnectionLike + Send + Sync),
     user_id: i32,
 ) -> crate::Result<()> {

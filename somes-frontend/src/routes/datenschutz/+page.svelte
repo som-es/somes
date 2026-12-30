@@ -6,7 +6,7 @@
 	<title>Datenschutzerklärung</title>
 	<meta
 		name="description"
-		content="Datenschutzerklärung von somes.at: welche Daten wir verarbeiten, wenn Sie uns kontaktieren, den Newsletter abonnieren oder Abgeordneten Fragen stellen."
+		content="Datenschutzerklärung von somes.at: welche Daten wir verarbeiten, wenn Sie die Webseite besuchen, ein Konto anlegen oder Abgeordneten Fragen stellen."
 	/>
 </svelte:head>
 
@@ -34,26 +34,105 @@
 					In folgender Datenschutzerklärung informieren wir Sie über die wichtigsten Aspekte der
 					Datenverarbeitung im Rahmen unserer Webseite. Wir erheben und verarbeiten personenbezogene
 					Daten nur auf Grundlage der gesetzlichen Bestimmungen (Datenschutzgrundverordnung,
-					Telekommunikationsgesetz 2003).
-				</p>
-				<p class="mt-4">
-					Sobald Sie als Benutzer auf unsere Webseite zugreifen oder diese besuchen wird Ihre
-					IP-Adresse, Beginn sowie Beginn und Ende der Sitzung erfasst. Dies ist technisch bedingt
-					und stellt somit ein berechtigtes Interesse iSv Art 6 Abs 1 lit f DSGVO.
+					Telekommunikationsgesetz 2021).
 				</p>
 			</section>
 
 			<!-- Sections -->
 			<section>
 				<h2 class="mb-3 text-xl font-bold text-primary-800 dark:text-primary-200">
+					Zugriff auf unsere Webseite
+				</h2>
+				<p>
+					Wenn Sie unsere Webseite aufrufen, speichert unser Server in Protokolldateien Ihre
+					IP-Adresse, den Zeitpunkt des Zugriffs, die aufgerufene Adresse, die zuvor besuchte Seite
+					und Angaben zu Ihrem Browser. Das ist für den sicheren Betrieb der Webseite notwendig und
+					beruht auf unserem berechtigten Interesse (Art 6 Abs 1 lit f DSGVO). Die Protokolldateien
+					werden nach rund drei Monaten automatisch gelöscht. Der Server wird bei easyname
+					betrieben.
+				</p>
+			</section>
+
+			<section>
+				<h2 class="mb-3 text-xl font-bold text-primary-800 dark:text-primary-200">
+					Besuchsstatistik
+				</h2>
+				<p>
+					Um zu verstehen, welche Bereiche genutzt werden, führen wir eine einfache Besuchsstatistik
+					mit der Open-Source-Software Umami. Sie läuft auf unserem eigenen Server
+					(analytics.somes.at). Die Daten werden nicht an Dritte weitergegeben und nicht für Werbung
+					verwendet.
+				</p>
+				<p class="mt-4">
+					Erfasst werden die aufgerufene Seite, die zuvor besuchte Seite, Browser, Betriebssystem,
+					Gerätetyp, Bildschirmgröße, Sprache und der aus der IP-Adresse abgeleitete ungefähre
+					Standort. Umami setzt keine Cookies und speichert Ihre IP-Adresse nicht. Damit mehrere
+					Aufrufe zu einem Besuch zusammengefasst werden können, wird aus IP-Adresse und
+					Browserangaben eine verschlüsselte Kennung gebildet, aus der sich die IP-Adresse nicht
+					ablesen lässt.
+				</p>
+				<p class="mt-4">
+					Rechtsgrundlage ist unser berechtigtes Interesse an der Verbesserung unseres Angebots (Art
+					6 Abs 1 lit f DSGVO). Sie können der Erfassung jederzeit widersprechen.
+				</p>
+			</section>
+
+			<section>
+				<h2 class="mb-3 text-xl font-bold text-primary-800 dark:text-primary-200">Nutzerkonto</h2>
+				<p>
+					Ein Konto ist freiwillig. Dafür speichern wir Ihre E-Mail-Adresse sowie die Angaben, die
+					Sie selbst machen: ausgewählte Themen, gemerkte Abgeordnete und Abstimmungen, Ihre
+					Einschätzungen zu Ministerialentwürfen und Ihre Einstellungen für Benachrichtigungen. Auf
+					Wunsch speichern wir Ihre E-Mail-Adresse nur als Prüfwert (Hash). Rechtsgrundlage ist die
+					Erfüllung des Nutzungsvertrags (Art 6 Abs 1 lit b DSGVO).
+				</p>
+				<p class="mt-4">
+					Zur Anmeldung senden wir Ihnen ein Einmalpasswort per E-Mail. Alternativ können Sie sich
+					mit Google anmelden. Dabei werden Sie zu Google weitergeleitet, und wir erhalten von
+					Google Ihre E-Mail-Adresse. Für die Verarbeitung durch Google gilt dessen
+					Datenschutzerklärung.
+				</p>
+				<p class="mt-4">
+					Sie können Ihr Konto jederzeit in Ihrem Profil löschen. Dabei werden auch die damit
+					verknüpften Daten gelöscht, einschließlich Ihrer Fragen an Abgeordnete.
+				</p>
+			</section>
+
+			<section>
+				<h2 class="mb-3 text-xl font-bold text-primary-800 dark:text-primary-200">
+					Benachrichtigungen
+				</h2>
+				<p>
+					Wenn Sie ein Konto haben, können wir Sie per E-Mail oder in der App über neue
+					Abstimmungen, Entwürfe, Verordnungen und Aktivitäten von Abgeordneten informieren. Welche
+					Benachrichtigungen Sie erhalten, stellen Sie in Ihrem Profil ein.
+				</p>
+				<p class="mt-4">
+					Für Benachrichtigungen in der App speichern wir eine Gerätekennung (Push-Token). Der
+					Versand erfolgt über den Dienst Expo (USA) und die Benachrichtigungsdienste von Apple bzw.
+					Google, die dafür die Kennung und den Inhalt der Benachrichtigung erhalten.
+				</p>
+			</section>
+
+			<section>
+				<h2 class="mb-3 text-xl font-bold text-primary-800 dark:text-primary-200">
+					Inhalte vom Europäischen Parlament
+				</h2>
+				<p>
+					Fotos von EU-Abgeordneten werden direkt von der Webseite des Europäischen Parlaments
+					(europarl.europa.eu) geladen. Dabei wird Ihre IP-Adresse dorthin übertragen.
+				</p>
+			</section>
+
+			<section>
+				<h2 class="mb-3 text-xl font-bold text-primary-800 dark:text-primary-200">
 					Kontakt mit uns
 				</h2>
 				<p>
-					Wenn Sie uns, entweder über unser Kontaktformular auf unserer Webseite, oder per Email
-					kontaktieren, dann werden die von Ihnen an uns übermittelten Daten zwecks Bearbeitung
-					Ihrer Anfrage oder für den Fall von weiteren Anschlussfragen für sechs Monate bei uns
-					gespeichert. Es erfolgt, ohne Ihre Einwilligung, keine Weitergabe Ihrer übermittelten
-					Daten.
+					Wenn Sie uns per E-Mail kontaktieren, dann werden die von Ihnen an uns übermittelten Daten
+					zwecks Bearbeitung Ihrer Anfrage oder für den Fall von weiteren Anschlussfragen für sechs
+					Monate bei uns gespeichert. Es erfolgt, ohne Ihre Einwilligung, keine Weitergabe Ihrer
+					übermittelten Daten.
 				</p>
 			</section>
 
@@ -71,28 +150,25 @@
 			</section>
 
 			<section>
-				<h2 class="mb-3 text-xl font-bold text-primary-800 dark:text-primary-200">Newsletter</h2>
-				<p>
-					Sie haben die Möglichkeit, über unsere Website unseren Newsletter zu abonnieren. Hierfür
-					benötigen wir Ihre E-Mail-Adresse und ihre Erklärung, dass Sie mit dem Bezug des
-					Newsletters einverstanden sind.
+				<h2 class="mb-3 text-xl font-bold text-primary-800 dark:text-primary-200">
+					Cookies und lokaler Speicher
+				</h2>
+				<p class="mb-3">
+					Wir verwenden ausschließlich technisch notwendige Cookies. Sie werden nicht für Tracking-
+					oder Marketingzwecke verwendet und nach spätestens einem Jahr gelöscht.
 				</p>
-			</section>
-
-			<section>
-				<h2 class="mb-3 text-xl font-bold text-primary-800 dark:text-primary-200">Cookies</h2>
-				Wir verwenden ausschließlich technisch notwendige Cookies, um die grundlegenden Funktionen dieser
-				Website zu gewährleisten.
 				<ul class="list-disc space-y-1 pl-5 marker:text-secondary-500">
 					<li>
-						<span class="font-bold">Dunkel-/Hellmodus Einstellungen: </span> Ein Cookie (theme) wird gespeichert,
-						um Ihre bevorzugten Anzeigeeinstellungen (Dunkel-/Hellmodus) zu speichern, sofern Sie diese
-						angepasst haben. Das vermeidet z.B. ein Flackern von Weiß auf Schwarz, wenn Sie die Seite
-						neu laden. (SSR)
+						<span class="font-bold">theme:</span> merkt sich den Dunkel- oder Hellmodus, damit die Seite
+						beim Laden nicht flackert.
 					</li>
+					<li><span class="font-bold">locale:</span> merkt sich die von Ihnen gewählte Sprache.</li>
 				</ul>
-				<br />
-				Diese Cookies werden nicht für Tracking- oder Marketingzwecke verwendet.
+				<p class="mt-4">
+					Außerdem speichert die Webseite Daten im lokalen Speicher Ihres Browsers: Ihre Anmeldung,
+					Ihre Einstellungen und Filter sowie zwischengespeicherte Parlamentsdaten, damit Seiten
+					schneller laden. Sie können diese Daten jederzeit in Ihrem Browser löschen.
+				</p>
 			</section>
 
 			<section>
