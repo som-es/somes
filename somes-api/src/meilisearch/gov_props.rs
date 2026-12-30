@@ -2,7 +2,10 @@ use combx::{CombinedData, GovProposal, Index, Parliament};
 use meilisearch_sdk::client::Client;
 use redis::aio::ConnectionManager;
 
-use super::{index_settings, swap::rebuild_index_via_swap, update_time};
+use super::{
+    index_settings,
+    sync::{IndexSync, sync_index},
+};
 use crate::routes::get_all_gov_props;
 
 pub async fn create_or_update_gov_props_meilisearch_index(
@@ -15,28 +18,33 @@ pub async fn create_or_update_gov_props_meilisearch_index(
     let all_gov_props = get_all_gov_props(redis_con.clone(), pg_pool).await?;
     log::info!("Fetched all gov proposals");
 
-    let index = Index::GovProposals.uid(parliament);
-
-    log::info!(
-        "Uploading {} gov proposals to meilisearch",
-        all_gov_props.len()
-    );
     let settings = index_settings(
         &["gov_proposal", "delegate"],
         &["gov_proposal.ministrial_proposal.raw_data_created_at"],
     );
 
-    rebuild_index_via_swap(
+    let protected_ids = sqlx::query_scalar!("select id from ministrial_proposals")
+        .fetch_all(pg_pool)
+        .await?
+        .into_iter()
+        .map(|id| id.to_string())
+        .collect();
+
+    sync_index(
         client,
-        &index,
-        &settings,
-        &all_gov_props,
-        Some(GovProposal::PRIMARY_KEY),
-        Some(3000),
+        redis_con,
+        parliament,
+        IndexSync {
+            index: Index::GovProposals,
+            settings,
+            documents: &all_gov_props,
+            primary_key: GovProposal::PRIMARY_KEY,
+            batch_size: 3000,
+            protected_ids,
+        },
     )
     .await?;
-    update_time::update_update_time_of_index(redis_con, parliament, &Index::GovProposals).await?;
 
-    log::info!("Uploaded gov proposals");
+    log::info!("Synced gov proposals");
     Ok(())
 }

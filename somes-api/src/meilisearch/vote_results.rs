@@ -2,7 +2,10 @@ use combx::{Index, OptionalVoteResult, OptionalVoteResultFilter, Parliament};
 use meilisearch_sdk::client::Client;
 use redis::aio::ConnectionManager;
 
-use super::{index_settings, swap::rebuild_index_via_swap, update_time};
+use super::{
+    index_settings,
+    sync::{IndexSync, sync_index},
+};
 
 pub async fn update_vote_result_meilisearch_index(
     parliament: Parliament,
@@ -35,8 +38,6 @@ pub async fn update_vote_result_meilisearch_index(
     log::info!("Fetching all vote results..");
     let mut all_vote_results = vote_result_cb(redis_con.clone(), pg_pool).await?;
 
-    let index = Index::VoteResults.uid(parliament);
-
     for vote_result in &mut all_vote_results {
         if let Some(meilisearch_helper) = vote_result.meilisearch_helper.as_mut() {
             meilisearch_helper.votes = vote_result
@@ -55,22 +56,29 @@ pub async fn update_vote_result_meilisearch_index(
 
     log::info!("Fetched all vote results");
 
-    log::info!(
-        "Uploading {} vote results to meilisearch",
-        all_vote_results.len()
-    );
+    let protected_ids =
+        sqlx::query_scalar!("select id from legislative_initiatives where is_voteable_on")
+            .fetch_all(pg_pool)
+            .await?
+            .into_iter()
+            .map(|id| id.to_string())
+            .collect();
 
-    rebuild_index_via_swap(
+    sync_index(
         client,
-        &index,
-        &settings,
-        &all_vote_results,
-        Some("id"),
-        Some(1000),
+        redis_con,
+        parliament,
+        IndexSync {
+            index: Index::VoteResults,
+            settings,
+            documents: &all_vote_results,
+            primary_key: "id",
+            batch_size: 1000,
+            protected_ids,
+        },
     )
     .await?;
-    update_time::update_update_time_of_index(redis_con, parliament, &Index::VoteResults).await?;
 
-    log::info!("Uploaded vote results");
+    log::info!("Synced vote results");
     Ok(())
 }

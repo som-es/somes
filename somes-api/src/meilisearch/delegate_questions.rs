@@ -1,9 +1,14 @@
+use std::collections::HashSet;
+
 use combx::{Index, Parliament};
 use common_scrapes::language::Language;
 use meilisearch_sdk::client::Client;
 use redis::aio::ConnectionManager;
 
-use super::{index_settings, swap::rebuild_index_via_swap, update_time};
+use super::{
+    index_settings,
+    sync::{IndexSync, sync_index},
+};
 use crate::routes::{db::fetch_public_questions, models::PublicDelegateQuestionFilter};
 
 pub async fn update_delegate_questions_meilisearch_index(
@@ -28,15 +33,8 @@ pub async fn update_delegate_questions_meilisearch_index(
 
     let all_delegate_questions = fetch_public_questions(pg_pool, None, language).await?;
 
-    let index = Index::DelegateQuestions.uid(parliament);
-
     if !is_silent {
         log::info!("Fetched all delegate questions");
-
-        log::info!(
-            "Uploading {} delegate_questions to meilisearch",
-            all_delegate_questions.len()
-        );
     }
 
     let settings = index_settings(
@@ -47,20 +45,23 @@ pub async fn update_delegate_questions_meilisearch_index(
         &["created_at"],
     );
 
-    rebuild_index_via_swap(
+    sync_index(
         client,
-        &index,
-        &settings,
-        &all_delegate_questions,
-        Some("id"),
-        Some(1000),
+        redis_con,
+        parliament,
+        IndexSync {
+            index: Index::DelegateQuestions,
+            settings,
+            documents: &all_delegate_questions,
+            primary_key: "id",
+            batch_size: 1000,
+            protected_ids: HashSet::new(),
+        },
     )
     .await?;
-    update_time::update_update_time_of_index(redis_con, parliament, &Index::DelegateQuestions)
-        .await?;
 
     if !is_silent {
-        log::info!("Uploaded delegate_questions");
+        log::info!("Synced delegate_questions");
     }
     Ok(())
 }

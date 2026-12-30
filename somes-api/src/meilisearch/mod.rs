@@ -5,6 +5,7 @@ mod gov_props;
 mod party;
 mod refresh;
 mod swap;
+mod sync;
 mod vote_results;
 
 pub mod update_time;

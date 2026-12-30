@@ -1,9 +1,14 @@
+use std::collections::HashSet;
+
 use combx::{CombinedData, DelegateFilter, Index, OptionalVoteResult, Parliament};
 use meilisearch_sdk::client::Client;
 
 use redis::aio::ConnectionManager;
 
-use super::{index_settings, swap::rebuild_index_via_swap, update_time};
+use super::{
+    index_settings,
+    sync::{IndexSync, sync_index},
+};
 use crate::routes::all_delegates;
 
 pub async fn update_delegates_meilisearch_index(
@@ -21,9 +26,6 @@ pub async fn update_delegates_meilisearch_index(
         .map(|field| field.to_string())
         .collect::<Vec<String>>();
 
-    let index = Index::Delegates.uid(parliament);
-
-    log::info!("Uploading {} delegates to meilisearch", all_delegates.len());
     let settings = index_settings(
         &filterable_fields
             .iter()
@@ -32,17 +34,21 @@ pub async fn update_delegates_meilisearch_index(
         &["name", "birthdate", "decree.mandates.start_date"],
     );
 
-    rebuild_index_via_swap(
+    sync_index(
         client,
-        &index,
-        &settings,
-        &all_delegates,
-        Some(OptionalVoteResult::PRIMARY_KEY),
-        Some(3000),
+        redis_con,
+        parliament,
+        IndexSync {
+            index: Index::Delegates,
+            settings,
+            documents: &all_delegates,
+            primary_key: OptionalVoteResult::PRIMARY_KEY,
+            batch_size: 3000,
+            protected_ids: HashSet::new(),
+        },
     )
     .await?;
-    update_time::update_update_time_of_index(redis_con, parliament, &Index::Delegates).await?;
 
-    log::info!("Uploaded delegates");
+    log::info!("Synced delegates");
     Ok(())
 }
