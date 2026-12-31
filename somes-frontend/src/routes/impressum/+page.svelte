@@ -1,5 +1,13 @@
 <script lang="ts">
+	import { asset } from '$app/paths';
 	import Container from '$lib/components/Layout/Container.svelte';
+
+	const board = [
+		{ name: 'Daniel Atzwanger', role: 'Obperson, vertretungsbefugt' },
+		{ name: 'Clemens Bauer', role: 'Obperson, vertretungsbefugt' },
+		{ name: 'Florian Nagy', role: 'Obperson, vertretungsbefugt' },
+		{ name: 'Martin Zambal', role: 'Kassier' }
+	];
 </script>
 
 <svelte:head>
@@ -22,7 +30,7 @@
 			>
 				Impressum
 			</h1>
-			<p class="mt-2 text-sm text-surface-600 md:text-base dark:text-surface-400">
+			<p class="mt-2 text-sm text-surface-600 md:text-base dark:text-surface-300">
 				Angaben nach § 5 E-Commerce Gesetz und Offenlegung nach § 25 Mediengesetz.
 			</p>
 		</div>
@@ -121,49 +129,14 @@
 			>
 				Vorstand
 			</h2>
-			<p class="mb-4 text-sm text-surface-500 italic dark:text-surface-300">
-				Vertretungsbefugte Organe des Vereins
-			</p>
-			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-				<div
-					class="rounded-lg border border-surface-200 bg-white p-4 shadow-sm dark:border-surface-600 dark:bg-surface-700/50"
-				>
-					<span class="block font-bold text-surface-900 dark:text-surface-100"
-						>Daniel Atzwanger</span
-					>
-					<span
-						class="text-xs font-bold tracking-wide text-secondary-600 uppercase dark:text-secondary-400"
-						>Obperson</span
-					>
-				</div>
-				<div
-					class="rounded-lg border border-surface-200 bg-white p-4 shadow-sm dark:border-surface-600 dark:bg-surface-700/50"
-				>
-					<span class="block font-bold text-surface-900 dark:text-surface-100">Clemens Bauer</span>
-					<span
-						class="text-xs font-bold tracking-wide text-secondary-600 uppercase dark:text-secondary-400"
-						>Obperson</span
-					>
-				</div>
-				<div
-					class="rounded-lg border border-surface-200 bg-white p-4 shadow-sm dark:border-surface-600 dark:bg-surface-700/50"
-				>
-					<span class="block font-bold text-surface-900 dark:text-surface-100">Florian Nagy</span>
-					<span
-						class="text-xs font-bold tracking-wide text-secondary-600 uppercase dark:text-secondary-400"
-						>Obperson</span
-					>
-				</div>
-				<div
-					class="rounded-lg border border-surface-200 bg-white p-4 shadow-sm dark:border-surface-600 dark:bg-surface-700/50"
-				>
-					<span class="block font-bold text-surface-900 dark:text-surface-100">Martin Zambal</span>
-					<span
-						class="text-xs font-bold tracking-wide text-primary-600 uppercase dark:text-primary-400"
-						>Kassier</span
-					>
-				</div>
-			</div>
+			<ul class="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
+				{#each board as { name, role } (name)}
+					<li class="border-t border-primary-500 py-3">
+						<span class="block font-bold">{name}</span>
+						<span class="text-sm">{role}</span>
+					</li>
+				{/each}
+			</ul>
 		</section>
 
 		<!-- Section: Purpose & Means -->
@@ -209,6 +182,14 @@
 						höchstens im Ausmaß von 10% der Gesamtressourcen verfolgt.
 					</li>
 				</ol>
+				<p class="mt-4">
+					<a
+						href={asset('/statuten-somes-2025-07-07.pdf')}
+						download
+						class="font-bold underline underline-offset-2 hover:text-primary-600"
+						>Statuten herunterladen (PDF)</a
+					>
+				</p>
 			</div>
 
 			<!-- Section: Means (Mittel) -->
@@ -369,7 +350,7 @@
 							(entstanden aus einer HTL-Diplomarbeit) und steht in
 							<strong>keiner offiziellen Verbindung</strong> zur Republik Österreich, der Parlamentsdirektion,
 							Regierungsorganen oder politischen Parteien. Weder die Betreiber und Entwickler dieser Website,
-							noch die Mitglieder des Vereinvorstands, sind Mitglied bei einer politischen Partei oder
+							noch die Mitglieder des Vereinsvorstands, sind Mitglied bei einer politischen Partei oder
 							stehen einer nahe.
 						</p>
 					</div>
@@ -384,10 +365,10 @@
 						<p>
 							Die auf dieser Plattform dargestellten Informationen basieren auf öffentlich
 							zugänglichen Daten (Open Data), primär bereitgestellt durch das österreichische
-							Parlament (parlament.gv.at) und dem Rechtsinformationssytem des Bundes
-							(www.ris.bka.gv.at). Die Erfassung, Aggregation und Aufbereitung dieser Daten erfolgt
-							vollständig automatisiert und wird freiwillig, kostenlos, ohne Werbung und ohne
-							Tracking zur Verfügung gestellt.
+							Parlament (parlament.gv.at), das Europäische Parlament (europarl.europa.eu) und das
+							Rechtsinformationssystem des Bundes (www.ris.bka.gv.at). Die Erfassung, Aggregation
+							und Aufbereitung dieser Daten erfolgt vollständig automatisiert und wird freiwillig,
+							kostenlos und ohne Werbung zur Verfügung gestellt.
 						</p>
 						<p>
 							Wir bemühen uns um höchste Sorgfalt, übernehmen jedoch <strong
@@ -400,8 +381,9 @@
 								bereitgestellten Daten;
 							</li>
 							<li>
-								für Fehler, die durch automatisierte Verarbeitungsprozesse (z.B. Parsing-Fehler)
-								oder durch Fehlinterpretationen der Originaldaten entstehen;
+								für Fehler, die durch automatisierte Verarbeitungsprozesse (z.B. Parsing-Fehler),
+								durch KI-generierte Zusammenfassungen oder durch Fehlinterpretationen der
+								Originaldaten entstehen;
 							</li>
 							<li>
 								für Handlungen oder Entscheidungen, die auf Basis der auf <em>somes</em> bereitgestellten
@@ -410,7 +392,8 @@
 						</ul>
 						<p class="text-surface-600 italic dark:text-surface-400">
 							Im Zweifelsfall gelten immer die offiziellen Dokumente und Publikationen der
-							Parlamentsdirektion. Die Nutzung dieser Webseite erfolgt auf eigene Gefahr.
+							Parlamentsdirektion, des Europäischen Parlaments und des Rechtsinformationssystems des
+							Bundes. Die Nutzung dieser Webseite erfolgt auf eigene Gefahr.
 						</p>
 					</div>
 				</div>
@@ -432,19 +415,5 @@
 				</div>
 			</div>
 		</section>
-
-		<!-- ODR & Footer Info -->
-		<div
-			class="mt-10 border-t border-surface-200 pt-6 text-xs text-surface-500 dark:border-surface-700 dark:text-surface-400"
-		>
-			Verbraucher haben die Möglichkeit, Beschwerden an die Online-Streitbeilegungsplattform der EU
-			zu richten:
-			<a
-				href="http://ec.europa.eu/odr"
-				target="_blank"
-				rel="noopener noreferrer"
-				class="underline hover:text-primary-600">http://ec.europa.eu/odr</a
-			>. Sie können allfällige Beschwerden auch an die oben angegebene E-Mail-Adresse richten.
-		</div>
 	</div>
 </Container>

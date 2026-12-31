@@ -38,7 +38,7 @@
 		type MailSendInfo,
 		type UniqueTopic
 	} from '$lib/types';
-	import { Switch } from 'bits-ui';
+	import { AlertDialog, Switch } from 'bits-ui';
 	import { onMount } from 'svelte';
 	import SearchBar from '$lib/components/Filtering/SearchBar.svelte';
 	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
@@ -244,11 +244,16 @@
 		gotoHistory('/home');
 	}
 
+	let confirmDelete = $state(false);
+	let deleting = $state(false);
 	let deleteFailed = $state(false);
 
 	async function handleDeleteAccount() {
+		deleting = true;
 		deleteFailed = isHasError(await delete_account());
+		deleting = false;
 		if (deleteFailed) return;
+		confirmDelete = false;
 		jwtStore.value = null;
 		gotoHistory('/home');
 	}
@@ -758,16 +763,50 @@
 					{t('user.dangerText')}
 				</p>
 				<div class="mt-3">
-					<SButton class="bg-red-500 text-white hover:bg-red-600" onclick={handleDeleteAccount}>
+					<SButton
+						class="bg-red-500 text-white hover:bg-red-600"
+						onclick={() => {
+							deleteFailed = false;
+							confirmDelete = true;
+						}}
+					>
 						{t('user.deleteAccount')}
 					</SButton>
-					{#if deleteFailed}
-						<p class="mt-3 text-sm font-semibold text-red-700 dark:text-red-400" role="alert">
-							{t('user.deleteFailed')}
-						</p>
-					{/if}
 				</div>
 			</div>
 		</div>
 	{/if}
 </Container>
+
+<AlertDialog.Root bind:open={confirmDelete}>
+	<AlertDialog.Portal>
+		<AlertDialog.Overlay class="fixed inset-0 z-70 bg-black/80" />
+		<AlertDialog.Content
+			class="fixed top-[50%] left-[50%] z-70 w-[94vw] max-w-md translate-x-[-50%] translate-y-[-50%] rounded-xl bg-tertiary-200 p-6 text-black outline-none dark:bg-surface-600 dark:text-white"
+		>
+			<AlertDialog.Title class="text-xl font-bold">{t('user.deleteConfirm')}</AlertDialog.Title>
+			<AlertDialog.Description class="mt-2">{t('user.dangerText')}</AlertDialog.Description>
+			{#if deleteFailed}
+				<p class="mt-3 text-sm font-semibold text-red-700 dark:text-red-400" role="alert">
+					{t('user.deleteFailed')}
+				</p>
+			{/if}
+			<div class="mt-6 flex flex-wrap justify-end gap-2">
+				<SButton
+					class="bg-gray-300 text-black"
+					disabled={deleting}
+					onclick={() => (confirmDelete = false)}
+				>
+					{t('user.cancel')}
+				</SButton>
+				<SButton
+					class="bg-red-500 text-white hover:bg-red-600"
+					disabled={deleting}
+					onclick={handleDeleteAccount}
+				>
+					{t('user.deleteForever')}
+				</SButton>
+			</div>
+		</AlertDialog.Content>
+	</AlertDialog.Portal>
+</AlertDialog.Root>

@@ -73,6 +73,7 @@ export const en = {
 	'layout.links': 'Links',
 	'layout.association': 'Association',
 	'layout.events': 'Events',
+	'layout.statutes': 'Statutes (German)',
 	'layout.imprint': 'Legal notice',
 	'layout.privacy': 'Privacy policy',
 	'layout.modCode': 'Moderation code',
@@ -164,7 +165,7 @@ export const en = {
 	'landing.latest.all': 'View all',
 	'landing.facts.title': 'What somes is, and what it isn’t',
 	'landing.facts.party.title': 'Not a party',
-	'landing.facts.party.text': 'Somes is an association and works across party lines.',
+	'landing.facts.party.text': 'Somes is a non-profit association and works across party lines.',
 	'landing.facts.official.title': 'Not an official parliament site',
 	'landing.facts.official.text':
 		'We present public data. On every detail page, the title links to the original.',
@@ -173,6 +174,7 @@ export const en = {
 	'landing.facts.ai.title': 'Summaries are written by AI',
 	'landing.facts.ai.text': 'They can contain mistakes. The original text is what counts.',
 	'landing.facts.open.link': 'Code on GitHub',
+	'landing.facts.statutes.link': 'Statutes (PDF, German)',
 	'landing.role.fullstack': 'Data scraping, full-stack & AI developer',
 	'landing.role.frontend': 'Frontend & AI developer',
 	'landing.role.finance': 'Finance, funding applications',
@@ -711,6 +713,8 @@ export const en = {
 	'user.deleteFailed':
 		'Your account could not be deleted. Please try again later or write to kontakt@somes.at.',
 	'user.deleteAccount': 'Delete account',
+	'user.deleteConfirm': 'Really delete your account?',
+	'user.deleteForever': 'Delete permanently',
 	'user.parliament.at': 'Austria',
 	'user.parliament.eu': 'EU',
 

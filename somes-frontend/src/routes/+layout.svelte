@@ -7,7 +7,7 @@
 	import buendnis2025Logo from '$lib/assets/buendnis2025-logo.png';
 	import Sidebar from '$lib/components/Bars/Sidebar.svelte';
 	import Navbar from '$lib/components/Bars/Navbar.svelte';
-	import { resolve } from '$app/paths';
+	import { asset, resolve } from '$app/paths';
 	import { syncTheme } from '$lib/lightmode.svelte';
 	import RenewToken from '$lib/components/Login/RenewToken.svelte';
 	import LoginDrawer from '$lib/components/Login/LoginDrawer.svelte';
@@ -182,6 +182,13 @@
 						>
 					</li>
 					<li>
+						<a
+							href={asset('/statuten-somes-2025-07-07.pdf')}
+							download
+							class="hover:text-secondary-400">{t('layout.statutes')}</a
+						>
+					</li>
+					<li>
 						<a href={resolve('/impressum')} class="hover:text-secondary-400"
 							>{t('layout.imprint')}</a
 						>
@@ -240,6 +247,9 @@
 						>
 					</a>
 				</div>
+				<a href="mailto:kontakt@somes.at" class="mt-4 inline-block text-sm hover:text-secondary-400"
+					>kontakt@somes.at</a
+				>
 				<div class="mt-6 flex flex-col gap-2">
 					<span class="text-sm font-light">{t('app.available')}</span>
 					<AppBadges />

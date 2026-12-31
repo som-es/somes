@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { resolve } from '$app/paths';
+	import { asset, resolve } from '$app/paths';
 	import { Dialog } from 'bits-ui';
 	import type { DialogEvent, LatestItem } from './types';
 	import type { PageProps } from './$types';
@@ -438,15 +438,27 @@
 				<div>
 					<h2 class="text-4xl font-bold text-balance">{t('landing.facts.title')}</h2>
 					<p class="mt-4 max-w-prose">{t('landing.platform.text')}</p>
-					<a
-						href="https://github.com/som-es"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="group mt-4 inline-flex items-center gap-1 font-semibold"
-						>{t('landing.facts.open.link')}
-						<span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span
-						></a
-					>
+					<div class="mt-4 flex flex-wrap gap-x-8 gap-y-3 font-semibold">
+						<a
+							href="https://github.com/som-es"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="group inline-flex items-center gap-1"
+							>{t('landing.facts.open.link')}
+							<span class="transition-transform group-hover:translate-x-1" aria-hidden="true"
+								>→</span
+							></a
+						>
+						<a
+							href={asset('/statuten-somes-2025-07-07.pdf')}
+							download
+							class="group inline-flex items-center gap-1"
+							>{t('landing.facts.statutes.link')}
+							<span class="transition-transform group-hover:translate-y-0.5" aria-hidden="true"
+								>↓</span
+							></a
+						>
+					</div>
 				</div>
 				<dl class="grid gap-x-10 gap-y-8 sm:grid-cols-2">
 					{#each ['party', 'official', 'free', 'ai'] as const as fact (fact)}

@@ -1,5 +1,19 @@
 <script lang="ts">
 	import Container from '$lib/components/Layout/Container.svelte';
+	import { Switch } from 'bits-ui';
+	import { onMount } from 'svelte';
+
+	const OPT_OUT_KEY = 'umami.disabled';
+	let statisticsEnabled = $state(true);
+
+	onMount(() => {
+		statisticsEnabled = !localStorage.getItem(OPT_OUT_KEY);
+	});
+
+	function toggleStatistics(enabled: boolean) {
+		if (enabled) localStorage.removeItem(OPT_OUT_KEY);
+		else localStorage.setItem(OPT_OUT_KEY, '1');
+	}
 </script>
 
 <svelte:head>
@@ -20,11 +34,8 @@
 			<h1
 				class="font-heading text-3xl font-bold text-primary-900 md:text-4xl dark:text-primary-100"
 			>
-				Erklärung zur Informationspflicht
-			</h1>
-			<p class="mt-2 text-lg font-bold text-secondary-600 dark:text-secondary-400">
 				Datenschutzerklärung
-			</p>
+			</h1>
 		</div>
 
 		<div class="space-y-8 leading-relaxed text-surface-700 dark:text-surface-300">
@@ -48,8 +59,9 @@
 					IP-Adresse, den Zeitpunkt des Zugriffs, die aufgerufene Adresse, die zuvor besuchte Seite
 					und Angaben zu Ihrem Browser. Das ist für den sicheren Betrieb der Webseite notwendig und
 					beruht auf unserem berechtigten Interesse (Art 6 Abs 1 lit f DSGVO). Die Protokolldateien
-					werden nach rund drei Monaten automatisch gelöscht. Der Server wird bei easyname
-					betrieben.
+					werden nach rund drei Monaten automatisch gelöscht. Der Server wird bei easyname in
+					Österreich betrieben. Dort speichern wir auch die Daten Ihres Nutzerkontos und die
+					Besuchsstatistik.
 				</p>
 			</section>
 
@@ -68,13 +80,29 @@
 					Gerätetyp, Bildschirmgröße, Sprache und der aus der IP-Adresse abgeleitete ungefähre
 					Standort. Umami setzt keine Cookies und speichert Ihre IP-Adresse nicht. Damit mehrere
 					Aufrufe zu einem Besuch zusammengefasst werden können, wird aus IP-Adresse und
-					Browserangaben eine verschlüsselte Kennung gebildet, aus der sich die IP-Adresse nicht
-					ablesen lässt.
+					Browserangaben ein Prüfwert (Hash) gebildet, aus dem sich die IP-Adresse nicht ablesen
+					lässt.
 				</p>
 				<p class="mt-4">
 					Rechtsgrundlage ist unser berechtigtes Interesse an der Verbesserung unseres Angebots (Art
-					6 Abs 1 lit f DSGVO). Sie können der Erfassung jederzeit widersprechen.
+					6 Abs 1 lit f DSGVO). Sie können der Erfassung jederzeit widersprechen, indem Sie sie hier
+					ausschalten. Das gilt für den Browser, den Sie gerade verwenden.
 				</p>
+				<div class="mt-4 flex items-center gap-3">
+					<Switch.Root
+						id="statistics"
+						bind:checked={statisticsEnabled}
+						onCheckedChange={toggleStatistics}
+						class="inline-flex h-[24px] w-[44px] shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:ring-2 focus-visible:outline-none data-[state=checked]:bg-secondary-500 data-[state=unchecked]:bg-gray-400"
+					>
+						<Switch.Thumb
+							class="pointer-events-none block h-5 w-5 rounded-full bg-white shadow-lg transition-transform data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0"
+						/>
+					</Switch.Root>
+					<label for="statistics" class="cursor-pointer font-bold">
+						Besuchsstatistik {statisticsEnabled ? 'eingeschaltet' : 'ausgeschaltet'}
+					</label>
+				</div>
 			</section>
 
 			<section>
@@ -83,8 +111,8 @@
 					Ein Konto ist freiwillig. Dafür speichern wir Ihre E-Mail-Adresse sowie die Angaben, die
 					Sie selbst machen: ausgewählte Themen, gemerkte Abgeordnete und Abstimmungen, Ihre
 					Einschätzungen zu Ministerialentwürfen und Ihre Einstellungen für Benachrichtigungen. Auf
-					Wunsch speichern wir Ihre E-Mail-Adresse nur als Prüfwert (Hash). Rechtsgrundlage ist die
-					Erfüllung des Nutzungsvertrags (Art 6 Abs 1 lit b DSGVO).
+					Wunsch speichern wir Ihre E-Mail-Adresse nur als Prüfwert (Hash). Wir verarbeiten diese
+					Daten, um Ihnen das Konto und seine Funktionen bereitzustellen (Art 6 Abs 1 lit b DSGVO).
 				</p>
 				<p class="mt-4">
 					Zur Anmeldung senden wir Ihnen ein Einmalpasswort per E-Mail. Alternativ können Sie sich
@@ -205,7 +233,7 @@
 					Sie erreichen uns unter folgenden Kontaktdaten:
 				</h2>
 
-				<div class="grid gap-4 md:grid-cols-2">
+				<div class="grid gap-4 lg:grid-cols-[2fr_1fr_1fr]">
 					<div>
 						<span class="block text-xs font-bold tracking-wider text-primary-500 uppercase"
 							>Webseitenbetreiber</span
@@ -220,6 +248,15 @@
 						<a
 							href="mailto:kontakt@somes.at"
 							class="font-medium transition-colors hover:text-primary-600">kontakt@somes.at</a
+						>
+					</div>
+					<div>
+						<span class="block text-xs font-bold tracking-wider text-primary-500 uppercase"
+							>Telefon</span
+						>
+						<a
+							href="tel:+4367764049982"
+							class="font-medium transition-colors hover:text-primary-600">+43 677 64049982</a
 						>
 					</div>
 				</div>
